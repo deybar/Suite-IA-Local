@@ -7,6 +7,7 @@
 **Suite IA Local** es un ecosistema modular de herramientas de escritorio para Windows (PyQt6 + Faster-Whisper + CTranslate2) que operan **100% en CPU local sin nube ni APIs externas**, coordinadas mediante IPC (Named Pipes de Windows) y un lanzador flotante unificado.
 
 > 🌐 **Portal oficial del macro-proyecto:** https://deybar.github.io/Suite-IA-Local/
+> 📋 **Tablero Kanban & Roadmap (GitHub Project):** https://github.com/users/deybar/projects/8
 
 ---
 
