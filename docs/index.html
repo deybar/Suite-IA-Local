@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Suite IA Local — Ecosistema de Productividad 100% Offline</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <div class="badge">100% Local · Offline · Privado · Windows / PyQt6</div>
+      <h1>⚡ Suite IA Local</h1>
+      <p class="subtitle">
+        Ecosistema modular de aplicaciones de Inteligencia Artificial en escritorio:
+        subtítulos bilingües en vivo, asistente de reuniones con minutas, traducción instantánea con Markdown
+        y lanzador flotante unificado.
+      </p>
+      <div class="hero-actions">
+        <a class="btn primary" href="https://github.com/deybar/Suite-IA-Local" target="_blank">Repositorio Hub</a>
+        <a class="btn secondary" href="https://github.com/deybar?tab=projects" target="_blank">Tablero de Proyecto</a>
+        <a class="btn secondary" href="https://github.com/deybar/Suite-IA-Local/blob/main/CONTRIBUTING.md" target="_blank">Guía GitFlow</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="section">
+      <h2>Aplicaciones de la Suite</h2>
+      <div class="grid">
+        <article class="card">
+          <div class="card-top">
+            <span class="pill blue">v1.3.0</span>
+            <span class="pill muted">Orquestador IPC</span>
+          </div>
+          <h3>Widget Lanzador Apps IA</h3>
+          <p>
+            Solapa flotante minimalista multi-monitor con seguimiento nativo entre escritorios virtuales,
+            sondeo en vivo por Named Pipes y control de ciclo de vida de cada herramienta.
+          </p>
+          <a class="card-link" href="https://github.com/deybar/WidgetLanzadorAppsIA" target="_blank">Ver repositorio →</a>
+        </article>
+
+        <article class="card">
+          <div class="card-top">
+            <span class="pill cyan">v1.3.0</span>
+            <span class="pill muted">EN → ES en Vivo</span>
+          </div>
+          <h3>Traductor de Audio</h3>
+          <p>
+            Subtítulos bilingües flotantes en tiempo pseudo-real de 2 etapas (borrador + frase completa),
+            grabación sincronizada <code>.md</code> + <code>.wav</code> + <code>.txt</code>, glosario técnico y watchdog WASAPI.
+          </p>
+          <a class="card-link" href="https://github.com/deybar/TraductorAudio" target="_blank">Ver repositorio →</a>
+        </article>
+
+        <article class="card">
+          <div class="card-top">
+            <span class="pill green">v1.3.0</span>
+            <span class="pill muted">HUD Zen + Minutas</span>
+          </div>
+          <h3>Asistente de Reunión</h3>
+          <p>
+            Captura dual simultánea (PC Loopback + Micrófono), diarización acústica, grabación streaming
+            <code>.wav</code>, transcripción en paralelo, refinamiento IA y generación de minutas ejecutivas.
+          </p>
+          <a class="card-link" href="https://github.com/deybar/AsistenteDeReunion" target="_blank">Ver repositorio →</a>
+        </article>
+
+        <article class="card">
+          <div class="card-top">
+            <span class="pill purple">v1.3.0</span>
+            <span class="pill muted">EN ↔ ES + Markdown</span>
+          </div>
+          <h3>Traductor Local de Texto</h3>
+          <p>
+            Traducción instantánea al seleccionar texto en cualquier ventana o navegador (extracción
+            <code>CF_HTML</code> a Markdown), preservando encabezados, viñetas, sangrías, emojis, código y tablas.
+          </p>
+          <a class="card-link" href="https://github.com/deybar/TraductorLocal" target="_blank">Ver repositorio →</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Arquitectura &amp; Gobernanza GitFlow</h2>
+      <div class="arch-box">
+        <div class="arch-col">
+          <h4>Módulos Compartidos</h4>
+          <ul>
+            <li><strong><code>icons.py</code>:</strong> Iconografía vectorial minimalista en trazos (2× DPI) adaptable a temas.</li>
+            <li><strong><code>window_utils.py</code>:</strong> Rescate multi-monitor (incl. coordenadas negativas) y soporte nativo de escritorios virtuales.</li>
+            <li><strong>IPC Local:</strong> Named Pipes <code>*_SingleInstance_2026</code> con comandos <code>ACTIVATE</code> y <code>QUIT</code>.</li>
+          </ul>
+        </div>
+        <div class="arch-col">
+          <h4>Flujo de Ramas en Producción</h4>
+          <ul>
+            <li><strong><code>main</code>:</strong> Producción estable protegida (solo vía Pull Request).</li>
+            <li><strong><code>develop</code>:</strong> Rama de integración continua entre iteraciones.</li>
+            <li><strong><code>feature/*</code> &amp; <code>fix/*</code>:</strong> Cambios atómicos con revisión, pruebas y actualización de <code>BITACORA.md</code>.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <span>Suite IA Local · Mantenido por <a href="https://github.com/deybar" target="_blank">@deybar</a></span>
+    </div>
+  </footer>
+</body>
+</html>
