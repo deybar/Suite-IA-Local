@@ -1,0 +1,61 @@
+name: CI — Suite IA Local Hub
+
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main, develop]
+
+jobs:
+  docs-and-security:
+    name: Validar Portal Pages y Seguridad
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repositorio
+        uses: actions/checkout@v4
+
+      - name: Verificar archivos obligatorios del Hub y GitHub Pages
+        run: |
+          for f in README.md CONTRIBUTING.md AGENTS.md docs/index.html docs/styles.css; do
+            if [ ! -s "$f" ]; then
+              echo "ERROR: Falta o está vacío el archivo obligatorio: $f"
+              exit 1
+            fi
+          done
+          echo "OK: Todos los archivos del Hub y GitHub Pages presentes."
+
+      - name: Guardia de privacidad (sin archivos sensibles)
+        run: |
+          python3 - <<'EOF'
+          import subprocess, sys
+          tracked = subprocess.check_output(["git", "ls-files"], text=True).splitlines()
+          forbidden_exts = (".log", ".wav", ".mp3", ".env")
+          bad = [
+              f for f in tracked
+              if f.endswith(forbidden_exts) or f.split("/")[-1] in ("config.json", ".env")
+          ]
+          if bad:
+              print("ERROR: Archivos sensibles rastreados en Git:", bad)
+              sys.exit(1)
+          print(f"OK: {len(tracked)} archivos rastreados, 0 archivos sensibles.")
+          EOF
+
+  pr-title:
+    name: Validar Conventional Commit en título del PR
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validar prefijo de título
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          python3 - <<'EOF'
+          import os, re, sys
+          title = os.environ.get("PR_TITLE", "").strip()
+          pattern = r"^(feat|fix|docs|refactor|perf|test|chore|ci|release|hotfix)(\([a-zA-Z0-9._-]+\))?!?:\s+.+"
+          if not re.match(pattern, title):
+              print(f"ERROR: El título del PR no cumple Conventional Commits: '{title}'")
+              print("Ejemplo válido: feat(ui): agregar atajo global")
+              sys.exit(1)
+          print(f"OK: Título válido -> {title}")
+          EOF
