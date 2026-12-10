@@ -15,10 +15,10 @@
 
 | Aplicación | Repositorio | Rol en el Ecosistema | Versión |
 | :--- | :--- | :--- | :--- |
-| **Lanzador Suite IA** | [deybar/WidgetLanzadorAppsIA](https://github.com/deybar/WidgetLanzadorAppsIA) | Orquestador flotante multi-monitor e IPC (`ACTIVATE` / `QUIT`) | `v1.3.0` |
-| **Traductor de Audio** | [deybar/TraductorAudio](https://github.com/deybar/TraductorAudio) | Subtítulos bilingües EN→ES en 2 etapas + grabación `.md`/`.wav`/`.txt` | `v1.3.0` |
-| **Asistente de Reunión** | [deybar/AsistenteDeReunion](https://github.com/deybar/AsistenteDeReunion) | HUD Zen, captura dual PC+Mic, diarización, minutas IA y `.wav`/`.md`/`.json` | `v1.3.0` |
-| **Traductor de Texto** | [deybar/TraductorLocal](https://github.com/deybar/TraductorLocal) | Traducción EN↔ES por selección con soporte Markdown y `CF_HTML` | `v1.3.0` |
+| **Lanzador Suite IA** | [deybar/WidgetLanzadorAppsIA](https://github.com/deybar/WidgetLanzadorAppsIA) | Orquestador flotante multi-monitor, IPC y estado en vivo multi-app | `v1.4.0` |
+| **Traductor de Audio** | [deybar/TraductorAudio](https://github.com/deybar/TraductorAudio) | Subtítulos EN→ES, vista miniatura, incógnito, diarización CAM++ y glosario externo | `v1.4.0` |
+| **Asistente de Reunión** | [deybar/AsistenteDeReunion](https://github.com/deybar/AsistenteDeReunion) | HUD Zen, vista miniatura, incógnito, diarización CAM++, consolidación y glosario externo | `v1.4.0` |
+| **Traductor de Texto** | [deybar/TraductorLocal](https://github.com/deybar/TraductorLocal) | Traducción EN↔ES con Markdown/`CF_HTML`, glosario compartido e incógnito | `v1.4.0` |
 
 ---
 
