@@ -17,7 +17,8 @@
         y lanzador flotante unificado.
       </p>
       <div class="hero-actions">
-        <a class="btn primary" href="https://github.com/deybar/Suite-IA-Local" target="_blank">Repositorio Hub</a>
+        <a class="btn primary" href="https://github.com/deybar/Suite-IA-Local/releases/latest" target="_blank">⬇ Descargar Instalador Windows (.exe)</a>
+        <a class="btn secondary" href="https://github.com/deybar/Suite-IA-Local" target="_blank">Repositorio Hub</a>
         <a class="btn secondary" href="https://github.com/users/deybar/projects/8" target="_blank">Tablero de Proyecto</a>
         <a class="btn secondary" href="https://github.com/deybar/Suite-IA-Local/blob/main/CONTRIBUTING.md" target="_blank">Guía GitFlow</a>
       </div>
@@ -26,58 +27,91 @@
 
   <main class="container">
     <section class="section">
+      <h2>Descarga e Instalación en Windows (Sin Admin)</h2>
+      <div class="arch-box">
+        <div class="arch-col">
+          <h4>Instalador Modular Híbrido (Recomendado)</h4>
+          <ul>
+            <li><strong><code>SuiteIALocal-Installer.exe</code>:</strong> Permite instalar la Suite completa o elegir solo las aplicaciones deseadas en <code>%LOCALAPPDATA%\SuiteIALocal</code> sin UAC, con verificación SHA-256.</li>
+            <li><a class="card-link" href="https://github.com/deybar/Suite-IA-Local/releases/latest" target="_blank">Ir a GitHub Releases (Instalador Unificado) →</a></li>
+          </ul>
+        </div>
+        <div class="arch-col">
+          <h4>Instaladores Individuales (.exe / .zip)</h4>
+          <ul>
+            <li><a class="card-link" href="https://github.com/deybar/WidgetLanzadorAppsIA/releases/latest" target="_blank">Widget Lanzador Apps IA →</a></li>
+            <li><a class="card-link" href="https://github.com/deybar/AsistenteDeReunion/releases/latest" target="_blank">Asistente de Reunión →</a> · <a class="card-link" href="https://github.com/deybar/TraductorAudio/releases/latest" target="_blank">Traductor de Audio →</a> · <a class="card-link" href="https://github.com/deybar/TraductorLocal/releases/latest" target="_blank">Traductor Local →</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
       <h2>Aplicaciones de la Suite</h2>
       <div class="grid">
         <article class="card">
           <div class="card-top">
-            <span class="pill blue">v1.4.0</span>
+            <span class="pill blue">v2.0.0-dev</span>
             <span class="pill muted">Orquestador IPC</span>
           </div>
           <h3>Widget Lanzador Apps IA</h3>
           <p>
-            Solapa flotante minimalista multi-monitor con seguimiento nativo entre escritorios virtuales,
-            estado de grabación en vivo (<code>● REC</code> / <code>⏸</code> / <code>⏳</code>), integración discreta con modo incógnito y control IPC.
+            Solapa flotante minimalista multi-monitor con atajo global nativo, botón <code>Cerrar IA</code>,
+            estado de grabación en vivo (<code>● REC</code> / <code>⏸</code> / <code>⏳</code>) y soporte para ejecutables <code>.exe</code>.
           </p>
           <a class="card-link" href="https://github.com/deybar/WidgetLanzadorAppsIA" target="_blank">Ver repositorio →</a>
         </article>
 
         <article class="card">
           <div class="card-top">
-            <span class="pill cyan">v1.4.0</span>
+            <span class="pill cyan">v2.0.0-dev</span>
             <span class="pill muted">EN → ES en Vivo</span>
           </div>
           <h3>Traductor de Audio</h3>
           <p>
-            Subtítulos bilingües de 2 etapas, vista miniatura, modo incógnito, diarización neuronal offline
-            (<code>CAM++</code>) en refinamiento, biblioteca externa de glosario exportable/importable y watchdog WASAPI.
+            Subtítulos bilingües de 2 etapas, vista miniatura, incógnito, diarización <code>CAM++</code>,
+            exportación de timeline <code>.json</code> sincronizado y empaquetado Windows.
           </p>
           <a class="card-link" href="https://github.com/deybar/TraductorAudio" target="_blank">Ver repositorio →</a>
         </article>
 
         <article class="card">
           <div class="card-top">
-            <span class="pill green">v1.4.0</span>
+            <span class="pill green">v2.0.0-dev</span>
             <span class="pill muted">HUD Zen + Minutas</span>
           </div>
           <h3>Asistente de Reunión</h3>
           <p>
-            Captura dual (PC + Mic), vista miniatura con pulso reactivo, modo incógnito, diarización neuronal
-            <code>CAM++</code>, consolidación continua de párrafos, biblioteca de glosario externa y minutas IA.
+            Captura dual (PC + Mic), vista miniatura, incógnito, diarización <code>CAM++</code>,
+            renombrado de participantes, compresión opcional <code>.flac</code>/<code>.opus</code> y minutas IA.
           </p>
           <a class="card-link" href="https://github.com/deybar/AsistenteDeReunion" target="_blank">Ver repositorio →</a>
         </article>
 
         <article class="card">
           <div class="card-top">
-            <span class="pill purple">v1.4.0</span>
+            <span class="pill purple">v2.0.0-dev</span>
             <span class="pill muted">EN ↔ ES + Markdown</span>
           </div>
           <h3>Traductor Local de Texto</h3>
           <p>
-            Traducción instantánea con soporte Markdown y <code>CF_HTML</code>, biblioteca compartida de glosario
-            (protección opcional de términos técnicos), modo incógnito y telemetría de estado al lanzador.
+            Traducción instantánea con soporte Markdown/<code>CF_HTML</code>, glosario compartido,
+            historial persistente <code>.md</code>, atajo global configurable y modo incógnito.
           </p>
           <a class="card-link" href="https://github.com/deybar/TraductorLocal" target="_blank">Ver repositorio →</a>
+        </article>
+
+        <article class="card">
+          <div class="card-top">
+            <span class="pill blue">v2.0.0-dev</span>
+            <span class="pill muted">Click-to-Seek</span>
+          </div>
+          <h3>Visor Unificado de Sesiones</h3>
+          <p>
+            Explorador local en PyQt6 + <code>QtMultimedia</code> para reproducir sesiones
+            <code>.wav</code>/<code>.flac</code>/<code>.opus</code> sincronizadas con timeline <code>.json</code> y actas <code>.md</code>.
+          </p>
+          <a class="card-link" href="https://github.com/deybar/Suite-IA-Local/tree/main/viewer" target="_blank">Ver módulo →</a>
         </article>
       </div>
     </section>

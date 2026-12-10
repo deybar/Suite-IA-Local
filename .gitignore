@@ -3,6 +3,14 @@ __pycache__/
 *.py[cod]
 *$py.class
 
+# Empaquetado y binarios locales
+dist/
+build/work/
+build/output/
+*.exe
+*.zip
+*.spec
+
 # Archivos sensibles y sesiones locales
 config.json
 .env
