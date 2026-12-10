@@ -17,8 +17,9 @@
 | :--- | :--- | :--- | :--- |
 | **Lanzador Suite IA** | [deybar/WidgetLanzadorAppsIA](https://github.com/deybar/WidgetLanzadorAppsIA) | Orquestador flotante multi-monitor, IPC y estado en vivo multi-app | `v1.4.0` |
 | **Traductor de Audio** | [deybar/TraductorAudio](https://github.com/deybar/TraductorAudio) | Subtítulos EN→ES, vista miniatura, incógnito, diarización CAM++ y glosario externo | `v1.4.0` |
-| **Asistente de Reunión** | [deybar/AsistenteDeReunion](https://github.com/deybar/AsistenteDeReunion) | HUD Zen, vista miniatura, incógnito, diarización CAM++, consolidación y glosario externo | `v1.4.0` |
-| **Traductor de Texto** | [deybar/TraductorLocal](https://github.com/deybar/TraductorLocal) | Traducción EN↔ES con Markdown/`CF_HTML`, glosario compartido e incógnito | `v1.4.0` |
+| **Asistente de Reunión** | [deybar/AsistenteDeReunion](https://github.com/deybar/AsistenteDeReunion) | HUD Zen, vista miniatura, incógnito, diarización CAM++, compresión y renombrado | `v1.4.0` |
+| **Traductor de Texto** | [deybar/TraductorLocal](https://github.com/deybar/TraductorLocal) | Traducción EN↔ES con Markdown/`CF_HTML`, glosario compartido, historial y atajo | `v1.4.0` |
+| **Visor Unificado de Sesiones** | [`viewer/session_viewer.py`](./viewer/session_viewer.py) | Explorador PyQt6 local para sesiones `.wav/.flac/.opus + .md + .json` con *click-to-seek* | `v1.5.0-dev` |
 
 ---
 
