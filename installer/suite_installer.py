@@ -1,15 +1,14 @@
 """
-Instalador y Gestor Modular GUI para Suite IA Local (Windows — Acuarela Viva sin Bordes).
+Instalador y Gestor Modular GUI para Suite IA Local (Windows — Santuario Luminoso).
 Permite instalar la Suite completa o componentes individuales sin permisos de Administrador,
-presentando dinámicamente los beneficios de cada aplicación mediante un banner acuarela animado
-y tarjetas interactivas sin bordes de alto contraste blanco/negro adaptadas al escritorio activo.
+combinando privacidad local soberana con acabados de nivel profesional.
 """
 
 import argparse
 import os
 import sys
 import threading
-from typing import Dict, List
+from typing import Dict, List, Tuple
 
 if "--version" in sys.argv:
     print("SuiteIALocal-Installer v2.0.0")
@@ -34,6 +33,7 @@ from PyQt6.QtGui import (
     QColor,
     QCursor,
     QFont,
+    QFontDatabase,
     QGuiApplication,
     QLinearGradient,
     QPainter,
@@ -61,7 +61,12 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from installer_assets import make_brand_icon, make_ui_icon, render_brand_logo_pixmap
+from installer_assets import (
+    make_brand_icon,
+    make_duotone_app_icon,
+    make_ui_icon,
+    render_brand_logo_pixmap,
+)
 from installer_core import (
     APP_VERSION,
     SUITE_CATALOG,
@@ -72,90 +77,19 @@ from installer_core import (
 _CATALOG_ORDER: List[str] = [item["id"] for item in SUITE_CATALOG]
 
 
-def _paint_watercolor_rect(
-    painter: QPainter,
-    rect: QRectF,
-    radius: float,
-    colors: List[str],
-    vivid: bool = True,
-    alpha_scale: float = 1.0,
-    scrim_alpha: int = 72,
-):
-    """Pinta una superficie sin bordes con degradado base y manchas radiales tipo acuarela."""
-    c0 = QColor(colors[0] if len(colors) > 0 else "#1D4ED8")
-    c1 = QColor(colors[1] if len(colors) > 1 else "#0284C7")
-    c2 = QColor(colors[2] if len(colors) > 2 else "#6366F1")
-
-    clip = QPainterPath()
-    clip.addRoundedRect(rect, radius, radius)
-
-    painter.save()
-    painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
-    painter.setPen(Qt.PenStyle.NoPen)
-    painter.setClipPath(clip)
-
-    w = max(1.0, rect.width())
-    h = max(1.0, rect.height())
-
-    if vivid:
-        grad = QLinearGradient(rect.topLeft(), rect.bottomRight())
-        grad.setColorAt(0.0, c0)
-        grad.setColorAt(0.55, c1)
-        grad.setColorAt(1.0, c2)
-        painter.fillRect(rect, grad)
-
-        bloom1_c = c2.lighter(132)
-        bloom1_c.setAlpha(min(255, int(175 * alpha_scale)))
-        b1 = QRadialGradient(QPointF(rect.left() + w * 0.85, rect.top() + h * 0.16), max(w, h) * 0.62)
-        b1.setColorAt(0.0, bloom1_c)
-        b1.setColorAt(1.0, QColor(bloom1_c.red(), bloom1_c.green(), bloom1_c.blue(), 0))
-        painter.fillRect(rect, b1)
-
-        bloom2_c = c0.lighter(138)
-        bloom2_c.setAlpha(min(255, int(145 * alpha_scale)))
-        b2 = QRadialGradient(QPointF(rect.left() + w * 0.14, rect.top() + h * 0.90), max(w, h) * 0.56)
-        b2.setColorAt(0.0, bloom2_c)
-        b2.setColorAt(1.0, QColor(bloom2_c.red(), bloom2_c.green(), bloom2_c.blue(), 0))
-        painter.fillRect(rect, b2)
-
-        bloom3_c = QColor("#FFFFFF")
-        bloom3_c.setAlpha(38)
-        b3 = QRadialGradient(QPointF(rect.left() + w * 0.35, rect.top() + h * 0.10), max(w, h) * 0.45)
-        b3.setColorAt(0.0, bloom3_c)
-        b3.setColorAt(1.0, QColor(255, 255, 255, 0))
-        painter.fillRect(rect, b3)
-
-        if scrim_alpha > 0:
-            painter.fillRect(rect, QColor(10, 15, 30, scrim_alpha))
-    else:
-        painter.fillRect(rect, QColor("#F6F9FE" if alpha_scale >= 1.15 else "#F1F5FB"))
-
-        wash0 = QColor(c0)
-        wash0.setAlpha(min(255, int(68 * alpha_scale)))
-        g0 = QRadialGradient(QPointF(rect.left() + w * 0.12, rect.top() + h * 0.15), max(w, h) * 0.58)
-        g0.setColorAt(0.0, wash0)
-        g0.setColorAt(1.0, QColor(c0.red(), c0.green(), c0.blue(), 0))
-        painter.fillRect(rect, g0)
-
-        wash1 = QColor(c1)
-        wash1.setAlpha(min(255, int(52 * alpha_scale)))
-        g1 = QRadialGradient(QPointF(rect.left() + w * 0.56, rect.top() + h * 0.30), max(w, h) * 0.48)
-        g1.setColorAt(0.0, wash1)
-        g1.setColorAt(1.0, QColor(c1.red(), c1.green(), c1.blue(), 0))
-        painter.fillRect(rect, g1)
-
-        wash2 = QColor(c2)
-        wash2.setAlpha(min(255, int(86 * alpha_scale)))
-        g2 = QRadialGradient(QPointF(rect.left() + w * 0.88, rect.top() + h * 0.86), max(w, h) * 0.65)
-        g2.setColorAt(0.0, wash2)
-        g2.setColorAt(1.0, QColor(c2.red(), c2.green(), c2.blue(), 0))
-        painter.fillRect(rect, g2)
-
-    painter.restore()
+def _resolve_ui_fonts() -> Tuple[str, str]:
+    """Resuelve Segoe UI Variable en Windows 11 con fallback automático a Segoe UI en Win 10."""
+    try:
+        families = set(QFontDatabase.families())
+    except Exception:
+        families = set()
+    display_fam = "Segoe UI Variable Display" if "Segoe UI Variable Display" in families else "Segoe UI"
+    text_fam = "Segoe UI Variable Text" if "Segoe UI Variable Text" in families else "Segoe UI"
+    return display_fam, text_fam
 
 
 class WatercolorCanvas(QWidget):
-    """Lienzo base suave con aguadas radiales tipo acuarela para reducir fatiga visual."""
+    """Lienzo porcelana mate (#EAEFF6) con dos aguadas minerales sutiles en esquinas opuestas."""
 
     def paintEvent(self, event):
         painter = QPainter(self)
@@ -164,12 +98,11 @@ class WatercolorCanvas(QWidget):
         w = max(1.0, rect.width())
         h = max(1.0, rect.height())
 
-        painter.fillRect(rect, QColor("#E5ECF6"))
+        painter.fillRect(rect, QColor("#EAEFF6"))
 
         washes = [
-            (QPointF(w * 0.86, h * 0.24), max(w, h) * 0.55, QColor(56, 189, 248, 52)),
-            (QPointF(w * 0.12, h * 0.72), max(w, h) * 0.60, QColor(129, 140, 248, 48)),
-            (QPointF(w * 0.72, h * 0.88), max(w, h) * 0.50, QColor(45, 212, 191, 42)),
+            (QPointF(w * 0.90, h * 0.14), max(w, h) * 0.56, QColor(56, 189, 248, 26)),
+            (QPointF(w * 0.10, h * 0.88), max(w, h) * 0.56, QColor(99, 102, 241, 22)),
         ]
         for center, rad, color in washes:
             rg = QRadialGradient(center, rad)
@@ -181,7 +114,7 @@ class WatercolorCanvas(QWidget):
 
 
 class WatercolorHeaderBar(QFrame):
-    """Encabezado oscuro obsidiana sin bordes con nebulosa sutil de acuarela."""
+    """Encabezado obsidiana (#0B1120) con aurora sutil tras El Núcleo Soberano."""
 
     def paintEvent(self, event):
         painter = QPainter(self)
@@ -190,14 +123,13 @@ class WatercolorHeaderBar(QFrame):
         w = max(1.0, rect.width())
         h = max(1.0, rect.height())
 
-        painter.fillRect(rect, QColor("#0C1222"))
+        painter.fillRect(rect, QColor("#0B1120"))
 
-        nebulae = [
-            (QPointF(w * 0.12, h * 0.45), w * 0.34, QColor(37, 99, 235, 118)),
-            (QPointF(w * 0.58, h * 0.15), w * 0.30, QColor(6, 182, 212, 72)),
-            (QPointF(w * 0.92, h * 0.70), w * 0.30, QColor(147, 51, 234, 82)),
+        auroras = [
+            (QPointF(w * 0.10, h * 0.50), w * 0.28, QColor(30, 58, 138, 85)),
+            (QPointF(w * 0.88, h * 0.45), w * 0.26, QColor(14, 116, 144, 45)),
         ]
-        for center, rad, color in nebulae:
+        for center, rad, color in auroras:
             rg = QRadialGradient(center, rad)
             rg.setColorAt(0.0, color)
             rg.setColorAt(1.0, QColor(color.red(), color.green(), color.blue(), 0))
@@ -207,25 +139,19 @@ class WatercolorHeaderBar(QFrame):
 
 
 class VectorCheckBox(QCheckBox):
-    """Checkbox vectorial de alto contraste B/N adaptable a tarjetas claras o vivas."""
+    """Checkbox vectorial nítido calibrado para el sistema Santuario Luminoso."""
 
-    def __init__(self, text: str = "", parent=None):
+    def __init__(self, text: str = "", parent=None, font_family: str = "Segoe UI"):
         super().__init__(text, parent)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self._hovered = False
-        self._inverted = False
-        self.setFont(QFont("Segoe UI", 9))
-
-    def set_inverted(self, inverted: bool):
-        if self._inverted != bool(inverted):
-            self._inverted = bool(inverted)
-            self.update()
+        self.setFont(QFont(font_family, 9))
 
     def sizeHint(self) -> QSize:
         fm = self.fontMetrics()
         if not self.text():
-            return QSize(20, 20)
-        return QSize(28 + fm.horizontalAdvance(self.text()) + 6, max(22, fm.height() + 4))
+            return QSize(18, 18)
+        return QSize(25 + fm.horizontalAdvance(self.text()) + 4, max(20, fm.height() + 4))
 
     def enterEvent(self, event):
         self._hovered = True
@@ -244,42 +170,28 @@ class VectorCheckBox(QCheckBox):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
 
-        box_sz = 17.0
+        box_sz = 16.0
         y = (self.height() - box_sz) / 2.0
         box_rect = QRectF(1.0, y, box_sz, box_sz)
 
         checked = self.isChecked()
         enabled = self.isEnabled()
 
-        if self._inverted:
-            if checked:
-                fill = QColor("#FFFFFF" if enabled else "#CBD5E1")
-                border = QColor("#FFFFFF" if enabled else "#CBD5E1")
-                chk_color = QColor("#0F172A")
-            else:
-                fill = QColor(15, 23, 42, 100)
-                border = QColor("#FFFFFF" if (self._hovered and enabled) else "#E2E8F0")
-                chk_color = QColor("#0F172A")
-            text_color = QColor("#FFFFFF")
+        if checked:
+            fill = QColor("#1E40AF" if enabled else "#93C5FD")
+            border = QColor("#1E40AF" if enabled else "#93C5FD")
         else:
-            if checked:
-                fill = QColor("#0F172A" if enabled else "#64748B")
-                border = QColor("#0F172A" if enabled else "#64748B")
-                chk_color = QColor("#FFFFFF")
-            else:
-                fill = QColor("#FFFFFF" if enabled else "#E2E8F0")
-                border = QColor("#0F172A" if (self._hovered and enabled) else "#475569")
-                chk_color = QColor("#FFFFFF")
-            text_color = QColor("#0F172A" if enabled else "#64748B")
+            fill = QColor("#FFFFFF" if enabled else "#E2E8F0")
+            border = QColor("#475569" if (self._hovered and enabled) else "#94A3B8")
 
         painter.setBrush(fill)
-        painter.setPen(QPen(border, 1.5))
+        painter.setPen(QPen(border, 1.4))
         painter.drawRoundedRect(box_rect, 4.5, 4.5)
 
         if checked:
             chk_pen = QPen(
-                chk_color,
-                2.1,
+                QColor("#FFFFFF"),
+                2.0,
                 Qt.PenStyle.SolidLine,
                 Qt.PenCapStyle.RoundCap,
                 Qt.PenJoinStyle.RoundJoin,
@@ -287,16 +199,16 @@ class VectorCheckBox(QCheckBox):
             painter.setPen(chk_pen)
             painter.setBrush(Qt.BrushStyle.NoBrush)
             path = QPainterPath()
-            path.moveTo(4.8, y + 8.8)
-            path.lineTo(7.8, y + 11.9)
-            path.lineTo(13.8, y + 5.6)
+            path.moveTo(4.5, y + 8.3)
+            path.lineTo(7.4, y + 11.3)
+            path.lineTo(13.2, y + 5.2)
             painter.drawPath(path)
 
         txt = self.text()
         if txt:
-            painter.setPen(text_color)
+            painter.setPen(QColor("#0F172A" if enabled else "#64748B"))
             painter.setFont(self.font())
-            text_rect = QRectF(25.0, 0.0, max(0.0, self.width() - 27.0), float(self.height()))
+            text_rect = QRectF(23.0, 0.0, max(0.0, self.width() - 24.0), float(self.height()))
             painter.drawText(
                 text_rect,
                 Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft,
@@ -307,13 +219,15 @@ class VectorCheckBox(QCheckBox):
 
 
 class ShowcaseBannerWidget(QFrame):
-    """Banner acuarela animado sin bordes que destaca las bondades de cada app."""
+    """Banner Hero acuarela animado sin bordes con velo oscuro izq-a-der para contraste AAA."""
 
     app_navigated = pyqtSignal(str)
 
-    def __init__(self, parent=None):
+    def __init__(self, display_font: str = "Segoe UI", text_font: str = "Segoe UI", parent=None):
         super().__init__(parent)
         self.setObjectName("showcase_banner")
+        self._display_font = display_font
+        self._text_font = text_font
         self.current_app_id: str = _CATALOG_ORDER[0]
         self._installing: bool = False
         self._dot_buttons: Dict[str, QPushButton] = {}
@@ -327,18 +241,18 @@ class ShowcaseBannerWidget(QFrame):
                 border: none;
             }
             QPushButton#banner_nav_btn {
-                background-color: rgba(255, 255, 255, 0.18);
+                background-color: rgba(255, 255, 255, 0.14);
                 border: none;
                 border-radius: 6px;
                 padding: 0px;
             }
             QPushButton#banner_nav_btn:hover {
-                background-color: rgba(255, 255, 255, 0.34);
+                background-color: rgba(255, 255, 255, 0.28);
             }
         """)
 
         outer = QVBoxLayout(self)
-        outer.setContentsMargins(16, 11, 16, 11)
+        outer.setContentsMargins(14, 8, 14, 8)
         outer.setSpacing(0)
 
         self._content_host = QWidget(self)
@@ -349,47 +263,35 @@ class ShowcaseBannerWidget(QFrame):
         self._content_host.setGraphicsEffect(self._opacity_effect)
 
         self._fade_anim = QPropertyAnimation(self._opacity_effect, b"opacity", self)
-        self._fade_anim.setDuration(220)
+        self._fade_anim.setDuration(160)
         self._fade_anim.setEasingCurve(QEasingCurve.Type.OutCubic)
 
         content_layout = QHBoxLayout(self._content_host)
         content_layout.setContentsMargins(0, 0, 0, 0)
-        content_layout.setSpacing(14)
+        content_layout.setSpacing(13)
 
-        # Medallón lateral blanco sólido con icono negro de máximo contraste
+        # Medallón translúcido cristalino con icono duotono (cero parches blancos sólidos)
         self.lbl_icon = QLabel(self._content_host)
-        self.lbl_icon.setFixedSize(52, 52)
+        self.lbl_icon.setFixedSize(46, 46)
         self.lbl_icon.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.lbl_icon.setStyleSheet(
-            "background-color: #FFFFFF; border: none; border-radius: 14px;"
+            "background-color: rgba(255, 255, 255, 0.12); "
+            "border: 1px solid rgba(255, 255, 255, 0.24); "
+            "border-radius: 12px;"
         )
         content_layout.addWidget(self.lbl_icon, 0, Qt.AlignmentFlag.AlignTop)
 
         right_col = QVBoxLayout()
         right_col.setContentsMargins(0, 0, 0, 0)
-        right_col.setSpacing(5)
+        right_col.setSpacing(3)
 
-        top_row = QHBoxLayout()
-        top_row.setSpacing(8)
+        # Línea 1: Eyebrow kicker plano + controles de carrusel
+        eyebrow_row = QHBoxLayout()
+        eyebrow_row.setSpacing(8)
 
         self.lbl_category = QLabel("", self._content_host)
-        self.lbl_category.setStyleSheet(
-            "color: #FFFFFF; background-color: rgba(15, 23, 42, 0.48); "
-            "border: none; border-radius: 9px; "
-            "padding: 2px 9px; font-size: 10px; font-weight: 700;"
-        )
-        top_row.addWidget(self.lbl_category)
-
-        self.lbl_title = QLabel("", self._content_host)
-        self.lbl_title.setStyleSheet(
-            "font-size: 15.5px; font-weight: 700; color: #FFFFFF; background: transparent;"
-        )
-        top_row.addWidget(self.lbl_title)
-
-        self.lbl_mode = QLabel("Destacado", self._content_host)
-        top_row.addWidget(self.lbl_mode)
-
-        top_row.addStretch()
+        eyebrow_row.addWidget(self.lbl_category)
+        eyebrow_row.addStretch()
 
         nav_row = QHBoxLayout()
         nav_row.setSpacing(4)
@@ -397,9 +299,9 @@ class ShowcaseBannerWidget(QFrame):
         self.btn_prev = QPushButton("", self._content_host)
         self.btn_prev.setObjectName("banner_nav_btn")
         self.btn_prev.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.btn_prev.setFixedSize(24, 24)
-        self.btn_prev.setIcon(make_ui_icon("chevron_left", "#FFFFFF", 13, stroke_width=2.1))
-        self.btn_prev.setIconSize(QSize(13, 13))
+        self.btn_prev.setFixedSize(22, 22)
+        self.btn_prev.setIcon(make_ui_icon("chevron_left", "#F8FAFC", 12, stroke_width=2.0))
+        self.btn_prev.setIconSize(QSize(12, 12))
         self.btn_prev.setToolTip("Aplicación anterior")
         self.btn_prev.clicked.connect(lambda: self._step(-1))
         nav_row.addWidget(self.btn_prev)
@@ -408,7 +310,7 @@ class ShowcaseBannerWidget(QFrame):
             dot = QPushButton("", self._content_host)
             dot.setObjectName("banner_dot_btn")
             dot.setCursor(Qt.CursorShape.PointingHandCursor)
-            dot.setFixedSize(16, 10)
+            dot.setFixedSize(16, 8)
             dot.setToolTip(_CATALOG_BY_ID[aid]["name"])
             dot.clicked.connect(lambda _c, target=aid: self._emit_nav(target))
             self._dot_buttons[aid] = dot
@@ -417,27 +319,51 @@ class ShowcaseBannerWidget(QFrame):
         self.btn_next = QPushButton("", self._content_host)
         self.btn_next.setObjectName("banner_nav_btn")
         self.btn_next.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.btn_next.setFixedSize(24, 24)
-        self.btn_next.setIcon(make_ui_icon("chevron_right", "#FFFFFF", 13, stroke_width=2.1))
-        self.btn_next.setIconSize(QSize(13, 13))
+        self.btn_next.setFixedSize(22, 22)
+        self.btn_next.setIcon(make_ui_icon("chevron_right", "#F8FAFC", 12, stroke_width=2.0))
+        self.btn_next.setIconSize(QSize(12, 12))
         self.btn_next.setToolTip("Siguiente aplicación")
         self.btn_next.clicked.connect(lambda: self._step(1))
         nav_row.addWidget(self.btn_next)
 
-        top_row.addLayout(nav_row)
-        right_col.addLayout(top_row)
+        eyebrow_row.addLayout(nav_row)
+        right_col.addLayout(eyebrow_row)
 
+        # Línea 2: Título principal + badge dinámico (solo visible durante instalación)
+        title_row = QHBoxLayout()
+        title_row.setSpacing(8)
+
+        self.lbl_title = QLabel("", self._content_host)
+        self.lbl_title.setStyleSheet(
+            f"font-family: '{self._display_font}'; font-size: 16px; "
+            "font-weight: 700; color: #F8FAFC; background: transparent;"
+        )
+        title_row.addWidget(self.lbl_title)
+
+        self.lbl_mode = QLabel("Instalando ahora...", self._content_host)
+        self.lbl_mode.setStyleSheet(
+            f"font-family: '{self._text_font}'; font-size: 10px; font-weight: 700; "
+            "color: #ECFDF5; background-color: #059669; "
+            "border: none; border-radius: 8px; padding: 2px 8px;"
+        )
+        self.lbl_mode.setVisible(False)
+        title_row.addWidget(self.lbl_mode)
+        title_row.addStretch()
+        right_col.addLayout(title_row)
+
+        # Línea 3: Propuesta de valor
         self.lbl_tagline = QLabel("", self._content_host)
         self.lbl_tagline.setStyleSheet(
-            "font-size: 12px; color: #F1F5F9; background: transparent;"
+            f"font-family: '{self._text_font}'; font-size: 12px; color: #CBD5E1; background: transparent;"
         )
         self.lbl_tagline.setWordWrap(True)
         right_col.addWidget(self.lbl_tagline)
 
+        # Línea 4: Grid 2x2 de bondades clave
         highlights_grid = QGridLayout()
         highlights_grid.setContentsMargins(0, 2, 0, 0)
         highlights_grid.setHorizontalSpacing(14)
-        highlights_grid.setVerticalSpacing(4)
+        highlights_grid.setVerticalSpacing(2)
         highlights_grid.setColumnStretch(0, 1)
         highlights_grid.setColumnStretch(1, 1)
 
@@ -447,13 +373,14 @@ class ShowcaseBannerWidget(QFrame):
             cell.setSpacing(6)
 
             ico = QLabel(self._content_host)
-            ico.setFixedSize(14, 14)
+            ico.setFixedSize(13, 13)
             ico.setStyleSheet("background: transparent;")
             cell.addWidget(ico, 0, Qt.AlignmentFlag.AlignTop)
 
             txt = QLabel("", self._content_host)
             txt.setStyleSheet(
-                "font-size: 11px; font-weight: 600; color: #FFFFFF; background: transparent;"
+                f"font-family: '{self._text_font}'; font-size: 11px; "
+                "font-weight: 500; color: #F1F5F9; background: transparent;"
             )
             txt.setWordWrap(True)
             cell.addWidget(txt, 1)
@@ -471,15 +398,49 @@ class ShowcaseBannerWidget(QFrame):
 
     def paintEvent(self, event):
         painter = QPainter(self)
-        _paint_watercolor_rect(
-            painter,
-            QRectF(self.rect()),
-            radius=15.0,
-            colors=self._wc_colors,
-            vivid=True,
-            alpha_scale=1.05,
-            scrim_alpha=68,
-        )
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+        rect = QRectF(self.rect())
+        w = max(1.0, rect.width())
+        h = max(1.0, rect.height())
+
+        clip = QPainterPath()
+        clip.addRoundedRect(rect, 14.0, 14.0)
+        painter.save()
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setClipPath(clip)
+
+        c0 = QColor(self._wc_colors[0])
+        c1 = QColor(self._wc_colors[1])
+        c2 = QColor(self._wc_colors[2])
+
+        base = QLinearGradient(rect.topLeft(), rect.bottomRight())
+        base.setColorAt(0.0, QColor("#0B1120"))
+        base.setColorAt(0.45, c0)
+        base.setColorAt(1.0, c1)
+        painter.fillRect(rect, base)
+
+        bloom_r = QRadialGradient(QPointF(rect.left() + w * 0.88, rect.top() + h * 0.20), max(w, h) * 0.52)
+        c2_soft = QColor(c2)
+        c2_soft.setAlpha(155)
+        bloom_r.setColorAt(0.0, c2_soft)
+        bloom_r.setColorAt(1.0, QColor(c2.red(), c2.green(), c2.blue(), 0))
+        painter.fillRect(rect, bloom_r)
+
+        bloom_b = QRadialGradient(QPointF(rect.left() + w * 0.14, rect.top() + h * 0.85), max(w, h) * 0.42)
+        c1_soft = QColor(c1)
+        c1_soft.setAlpha(115)
+        bloom_b.setColorAt(0.0, c1_soft)
+        bloom_b.setColorAt(1.0, QColor(c1.red(), c1.green(), c1.blue(), 0))
+        painter.fillRect(rect, bloom_b)
+
+        # Velo oscuro izquierdo->derecho para contraste AAA garantizado en texto blanco
+        scrim = QLinearGradient(rect.left(), 0.0, rect.right(), 0.0)
+        scrim.setColorAt(0.0, QColor(11, 17, 32, 224))
+        scrim.setColorAt(0.55, QColor(11, 17, 32, 150))
+        scrim.setColorAt(1.0, QColor(11, 17, 32, 92))
+        painter.fillRect(rect, scrim)
+
+        painter.restore()
         painter.end()
 
     def _step(self, delta: int):
@@ -497,34 +458,31 @@ class ShowcaseBannerWidget(QFrame):
         self.current_app_id = app_id
         self._installing = installing
         spec = _CATALOG_BY_ID[app_id]
-        self._wc_colors = list(spec.get("wc_colors") or ["#1D4ED8", "#0284C7", "#6366F1"])
+        self._wc_colors = list(spec.get("wc_colors") or ["#1E3A8A", "#2563EB", "#38BDF8"])
+        b_accent = spec.get("banner_accent", "#7DD3FC")
 
         self.lbl_icon.setPixmap(
-            make_ui_icon(spec.get("icon_key", "launcher"), "#0F172A", 26, stroke_width=2.1).pixmap(26, 26)
+            make_duotone_app_icon(
+                spec.get("icon_key", "launcher"),
+                "#FFFFFF",
+                b_accent,
+                24,
+                accent_alpha=165,
+            ).pixmap(24, 24)
         )
 
         self.lbl_category.setText(spec.get("category", "MÓDULO"))
+        self.lbl_category.setStyleSheet(
+            f"font-family: '{self._text_font}'; font-size: 10px; font-weight: 700; "
+            f"letter-spacing: 1px; color: {b_accent}; background: transparent; border: none;"
+        )
+
         self.lbl_title.setText(spec["name"])
-
-        if installing:
-            self.lbl_mode.setText("Instalando ahora...")
-            self.lbl_mode.setStyleSheet(
-                "color: #0F172A; background-color: #FFFFFF; "
-                "border: none; border-radius: 9px; "
-                "padding: 2px 9px; font-size: 10px; font-weight: 700;"
-            )
-        else:
-            self.lbl_mode.setText("Destacado")
-            self.lbl_mode.setStyleSheet(
-                "color: #FFFFFF; background-color: rgba(255, 255, 255, 0.22); "
-                "border: none; border-radius: 9px; "
-                "padding: 2px 9px; font-size: 10px; font-weight: 600;"
-            )
-
+        self.lbl_mode.setVisible(bool(installing))
         self.lbl_tagline.setText(spec.get("tagline", spec["description"]))
 
         highlights = list(spec.get("highlights") or [])
-        check_pm = make_ui_icon("check", "#FFFFFF", 13, stroke_width=2.2).pixmap(13, 13)
+        check_pm = make_ui_icon("check", b_accent, 13, stroke_width=2.1).pixmap(13, 13)
         for i in range(4):
             if i < len(highlights):
                 self._highlight_icons[i].setPixmap(check_pm)
@@ -537,22 +495,22 @@ class ShowcaseBannerWidget(QFrame):
 
         for aid, dot in self._dot_buttons.items():
             if aid == app_id:
-                dot.setFixedSize(18, 7)
+                dot.setFixedSize(16, 6)
                 dot.setStyleSheet(
-                    "background-color: #FFFFFF; border: none; border-radius: 3px; padding: 0px;"
+                    f"background-color: {b_accent}; border: none; border-radius: 3px; padding: 0px;"
                 )
             else:
-                dot.setFixedSize(7, 7)
+                dot.setFixedSize(6, 6)
                 dot.setStyleSheet(
-                    "background-color: rgba(255, 255, 255, 0.40); border: none; border-radius: 3px; padding: 0px;"
+                    "background-color: rgba(255, 255, 255, 0.36); border: none; border-radius: 3px; padding: 0px;"
                 )
 
         self.update()
 
         if animate:
             self._fade_anim.stop()
-            self._opacity_effect.setOpacity(0.28)
-            self._fade_anim.setStartValue(0.28)
+            self._opacity_effect.setOpacity(0.68)
+            self._fade_anim.setStartValue(0.68)
             self._fade_anim.setEndValue(1.0)
             self._fade_anim.start()
         else:
@@ -561,15 +519,16 @@ class ShowcaseBannerWidget(QFrame):
 
 
 class AppCardWidget(QFrame):
-    """Tarjeta interactiva acuarela sin bordes con contraste estricto blanco/negro."""
+    """Lámina arquitectónica sin borde duro con barra de acento acuarela y check a la derecha."""
 
     clicked = pyqtSignal(str)
 
-    def __init__(self, spec: Dict, parent=None):
+    def __init__(self, spec: Dict, text_font: str = "Segoe UI", parent=None):
         super().__init__(parent)
         self.app_id: str = spec["id"]
         self.spec = spec
-        self._wc_colors: List[str] = list(spec.get("wc_colors") or ["#1D4ED8", "#0284C7", "#6366F1"])
+        self._text_font = text_font
+        self._wc_colors: List[str] = list(spec.get("wc_colors") or ["#1E3A8A", "#2563EB", "#38BDF8"])
         self._selected = bool(spec.get("default_selected", True))
         self._spotlighted = False
         self._installed = False
@@ -580,50 +539,59 @@ class AppCardWidget(QFrame):
         self.setStyleSheet("QFrame#app_card { background: transparent; border: none; }")
         self.setCursor(Qt.CursorShape.PointingHandCursor)
 
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(12, 8, 12, 8)
-        layout.setSpacing(5)
+        row = QHBoxLayout(self)
+        row.setContentsMargins(12, 6, 10, 6)
+        row.setSpacing(10)
 
-        top_row = QHBoxLayout()
-        top_row.setSpacing(8)
-
-        self.checkbox = VectorCheckBox("", self)
-        self.checkbox.setChecked(self._selected)
-        top_row.addWidget(self.checkbox)
-
+        # Izquierda: ficha tintada suave + icono duotono (sin bloque negro)
         self.icon_box = QLabel(self)
-        self.icon_box.setFixedSize(32, 32)
+        self.icon_box.setFixedSize(30, 30)
         self.icon_box.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        top_row.addWidget(self.icon_box)
+        row.addWidget(self.icon_box, 0, Qt.AlignmentFlag.AlignTop)
+
+        # Centro: título y descripción limpia
+        text_col = QVBoxLayout()
+        text_col.setContentsMargins(0, 0, 0, 0)
+        text_col.setSpacing(1)
+
+        title_line = QHBoxLayout()
+        title_line.setContentsMargins(0, 0, 0, 0)
+        title_line.setSpacing(6)
 
         self.lbl_name = QLabel(spec["name"], self)
-        self.lbl_name.setWordWrap(True)
-        top_row.addWidget(self.lbl_name, 1)
+        title_line.addWidget(self.lbl_name)
 
-        self.lbl_view_pill = QLabel("En vista", self)
-        self.lbl_view_pill.setStyleSheet(
-            "background-color: #FFFFFF; color: #0F172A; "
-            "border: none; border-radius: 9px; "
-            "padding: 2px 8px; font-size: 10px; font-weight: 700;"
-        )
-        self.lbl_view_pill.setVisible(False)
-        top_row.addWidget(self.lbl_view_pill)
-
-        self.status_badge = QLabel("Disponible", self)
+        self.status_badge = QLabel("", self)
         self.status_badge.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        top_row.addWidget(self.status_badge)
-
-        self.btn_run = QPushButton("Abrir", self)
-        self.btn_run.setObjectName("btn_card_run")
-        self.btn_run.setIconSize(QSize(12, 12))
-        top_row.addWidget(self.btn_run)
-
-        layout.addLayout(top_row)
+        self.status_badge.setVisible(False)
+        title_line.addWidget(self.status_badge)
+        title_line.addStretch()
+        text_col.addLayout(title_line)
 
         self.lbl_desc = QLabel(spec["description"], self)
         self.lbl_desc.setWordWrap(True)
-        layout.addWidget(self.lbl_desc)
+        text_col.addWidget(self.lbl_desc)
 
+        row.addLayout(text_col, 1)
+
+        # Derecha: botón Abrir (solo si instalada) + Checkbox a la derecha
+        right_col = QHBoxLayout()
+        right_col.setContentsMargins(0, 0, 0, 0)
+        right_col.setSpacing(6)
+
+        self.btn_run = QPushButton("Abrir", self)
+        self.btn_run.setObjectName("btn_card_run")
+        self.btn_run.setIcon(make_ui_icon("external", "#0F172A", 11, stroke_width=1.9))
+        self.btn_run.setIconSize(QSize(11, 11))
+        self.btn_run.setVisible(False)
+        self.btn_run.setEnabled(False)
+        right_col.addWidget(self.btn_run)
+
+        self.checkbox = VectorCheckBox("", self, font_family=self._text_font)
+        self.checkbox.setChecked(self._selected)
+        right_col.addWidget(self.checkbox)
+
+        row.addLayout(right_col, 0)
         self._sync_theme()
 
     def enterEvent(self, event):
@@ -643,28 +611,49 @@ class AppCardWidget(QFrame):
 
     def paintEvent(self, event):
         painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
         rect = QRectF(self.rect())
+
+        clip = QPainterPath()
+        clip.addRoundedRect(rect, 11.0, 11.0)
+        painter.save()
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setClipPath(clip)
+
         if self._spotlighted:
-            _paint_watercolor_rect(
-                painter,
-                rect,
-                radius=14.0,
-                colors=self._wc_colors,
-                vivid=True,
-                alpha_scale=1.08 if self._hovered else 1.0,
-                scrim_alpha=64,
+            painter.fillRect(rect, QColor("#FFFFFF"))
+
+            # Susurro de acuarela en el 35% derecho
+            c_wash = QColor(self._wc_colors[1])
+            c_wash.setAlpha(36)
+            rg = QRadialGradient(
+                QPointF(rect.right() - rect.width() * 0.12, rect.top() + rect.height() * 0.35),
+                max(rect.width(), rect.height()) * 0.42,
             )
+            rg.setColorAt(0.0, c_wash)
+            rg.setColorAt(1.0, QColor(c_wash.red(), c_wash.green(), c_wash.blue(), 0))
+            painter.fillRect(rect, rg)
+
+            # Barra vertical de acento acuarela de 3.5px en el borde izquierdo
+            bar_rect = QRectF(rect.left(), rect.top(), 3.5, rect.height())
+            bar_grad = QLinearGradient(bar_rect.topLeft(), bar_rect.bottomLeft())
+            bar_grad.setColorAt(0.0, QColor(self._wc_colors[0]))
+            bar_grad.setColorAt(1.0, QColor(self._wc_colors[2]))
+            painter.fillRect(bar_rect, bar_grad)
+        elif self._hovered:
+            painter.fillRect(rect, QColor(255, 255, 255, 245))
+        elif self._selected:
+            painter.fillRect(rect, QColor("#F6F8FC"))
         else:
-            alpha_scale = 1.25 if self._hovered else (1.0 if self._selected else 0.72)
-            _paint_watercolor_rect(
-                painter,
-                rect,
-                radius=14.0,
-                colors=self._wc_colors,
-                vivid=False,
-                alpha_scale=alpha_scale,
-                scrim_alpha=0,
-            )
+            painter.fillRect(rect, QColor(248, 250, 253, 198))
+
+        # Bisel superior luminoso sutil + línea perimetral imperceptible
+        if self._spotlighted or self._selected or self._hovered:
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            painter.setPen(QPen(QColor(15, 23, 42, 16), 1.0))
+            painter.drawRoundedRect(rect.adjusted(0.5, 0.5, -0.5, -0.5), 11.0, 11.0)
+
+        painter.restore()
         painter.end()
 
     def set_install_status(self, installed: bool, version: str = ""):
@@ -680,73 +669,42 @@ class AppCardWidget(QFrame):
 
     def _sync_theme(self):
         icon_key = self.spec.get("icon_key", "launcher")
-        self.checkbox.set_inverted(self._spotlighted)
-        self.lbl_view_pill.setVisible(self._spotlighted)
+        accent_fg = QColor(self.spec.get("accent_fg", "#1D4ED8"))
+        tile_bg = QColor(accent_fg)
+        tile_bg.setAlpha(46 if self._spotlighted else (30 if self._selected else 22))
+        tile_rgba = f"rgba({tile_bg.red()}, {tile_bg.green()}, {tile_bg.blue()}, {tile_bg.alpha()})"
 
-        if self._spotlighted:
-            self.icon_box.setStyleSheet(
-                "background-color: #FFFFFF; border: none; border-radius: 9px;"
+        self.icon_box.setStyleSheet(
+            f"background-color: {tile_rgba}; border: none; border-radius: 8px;"
+        )
+        stroke_col = accent_fg.name() if (self._selected or self._spotlighted) else "#64748B"
+        self.icon_box.setPixmap(
+            make_duotone_app_icon(icon_key, stroke_col, accent_fg.name(), 17, accent_alpha=75).pixmap(17, 17)
+        )
+
+        title_color = "#0F172A" if (self._selected or self._spotlighted) else "#475569"
+        desc_color = "#475569" if (self._selected or self._spotlighted) else "#64748B"
+
+        self.lbl_name.setStyleSheet(
+            f"font-family: '{self._text_font}'; font-size: 13px; "
+            f"font-weight: 600; color: {title_color}; background: transparent;"
+        )
+        self.lbl_desc.setStyleSheet(
+            f"font-family: '{self._text_font}'; font-size: 11px; "
+            f"color: {desc_color}; background: transparent;"
+        )
+
+        if self._installed:
+            self.status_badge.setText(f"Instalado · {self._installed_version}")
+            self.status_badge.setStyleSheet(
+                f"font-family: '{self._text_font}'; font-size: 10px; font-weight: 700; "
+                "background-color: rgba(220, 252, 231, 210); color: #047857; "
+                "border: none; border-radius: 8px; padding: 1px 7px;"
             )
-            self.icon_box.setPixmap(
-                make_ui_icon(icon_key, "#0F172A", 17, stroke_width=2.0).pixmap(17, 17)
-            )
-            self.lbl_name.setStyleSheet(
-                "font-size: 12.5px; font-weight: 700; color: #FFFFFF; background: transparent;"
-            )
-            self.lbl_desc.setStyleSheet(
-                "font-size: 11px; color: #F1F5F9; background: transparent;"
-            )
-            if self._installed:
-                self.status_badge.setText(f"Instalado · {self._installed_version}")
-                self.status_badge.setStyleSheet(
-                    "background-color: rgba(15, 23, 42, 0.50); color: #FFFFFF; "
-                    "border: none; border-radius: 9px; "
-                    "padding: 2px 8px; font-size: 10.5px; font-weight: 700;"
-                )
-            else:
-                self.status_badge.setText("Disponible")
-                self.status_badge.setStyleSheet(
-                    "background-color: rgba(15, 23, 42, 0.40); color: #FFFFFF; "
-                    "border: none; border-radius: 9px; "
-                    "padding: 2px 8px; font-size: 10.5px; font-weight: 600;"
-                )
-            self.btn_run.setStyleSheet(
-                "background-color: #FFFFFF; color: #0F172A; border: none; "
-                "border-radius: 6px; padding: 3px 9px; font-size: 11px; font-weight: 700;"
-            )
-            self.btn_run.setIcon(make_ui_icon("external", "#0F172A", 12, stroke_width=2.0))
+            self.status_badge.setVisible(True)
         else:
-            self.icon_box.setStyleSheet(
-                "background-color: #0F172A; border: none; border-radius: 9px;"
-            )
-            self.icon_box.setPixmap(
-                make_ui_icon(icon_key, "#FFFFFF", 17, stroke_width=2.0).pixmap(17, 17)
-            )
-            self.lbl_name.setStyleSheet(
-                "font-size: 12.5px; font-weight: 700; color: #0F172A; background: transparent;"
-            )
-            self.lbl_desc.setStyleSheet(
-                "font-size: 11px; color: #1E293B; background: transparent;"
-            )
-            if self._installed:
-                self.status_badge.setText(f"Instalado · {self._installed_version}")
-                self.status_badge.setStyleSheet(
-                    "background-color: #0F172A; color: #FFFFFF; "
-                    "border: none; border-radius: 9px; "
-                    "padding: 2px 8px; font-size: 10.5px; font-weight: 700;"
-                )
-            else:
-                self.status_badge.setText("Disponible")
-                self.status_badge.setStyleSheet(
-                    "background-color: rgba(15, 23, 42, 0.08); color: #0F172A; "
-                    "border: none; border-radius: 9px; "
-                    "padding: 2px 8px; font-size: 10.5px; font-weight: 600;"
-                )
-            self.btn_run.setStyleSheet(
-                "background-color: #0F172A; color: #FFFFFF; border: none; "
-                "border-radius: 6px; padding: 3px 9px; font-size: 11px; font-weight: 600;"
-            )
-            self.btn_run.setIcon(make_ui_icon("external", "#FFFFFF", 12, stroke_width=2.0))
+            self.status_badge.setText("")
+            self.status_badge.setVisible(False)
 
         self.btn_run.setEnabled(self._installed)
         self.btn_run.setVisible(self._installed)
@@ -764,6 +722,7 @@ class SuiteInstallerWindow(QMainWindow):
         super().__init__()
         self.engine = SuiteInstallerEngine(local_dist_dir=local_dist_dir or None)
         self.signals = _WorkerSignals()
+        self._display_font, self._text_font = _resolve_ui_fonts()
         self._busy = False
         self._checkboxes: Dict[str, QCheckBox] = {}
         self._cards: Dict[str, AppCardWidget] = {}
@@ -771,6 +730,9 @@ class SuiteInstallerWindow(QMainWindow):
         self._launch_buttons: Dict[str, QPushButton] = {}
         self._installed_map: Dict[str, bool] = {}
         self._spotlight_id: str = _CATALOG_ORDER[0]
+        self._idle_trust_text = (
+            f"Instalación privada en {self.engine.install_root} · Sin permisos de Admin · Verificado SHA-256"
+        )
 
         self.setWindowTitle(f"Suite IA Local — Instalador Oficial v{APP_VERSION}")
         self.setWindowIcon(make_brand_icon())
@@ -804,13 +766,13 @@ class SuiteInstallerWindow(QMainWindow):
     def _fit_to_desktop(self):
         avail = self._active_screen_geometry()
         if avail is None:
-            self.resize(840, 650)
-            self.setMinimumSize(580, 440)
+            self.resize(820, 620)
+            self.setMinimumSize(620, 510)
             return
 
-        target_w = min(840, max(560, avail.width() - 40))
-        target_h = min(650, max(440, avail.height() - 68))
-        self.setMinimumSize(min(580, target_w), min(430, target_h))
+        target_w = min(840, max(620, avail.width() - 40))
+        target_h = min(620, max(500, avail.height() - 68))
+        self.setMinimumSize(min(620, target_w), min(490, target_h))
         self.resize(target_w, target_h)
 
         x = avail.x() + max(0, (avail.width() - target_w) // 2)
@@ -818,163 +780,172 @@ class SuiteInstallerWindow(QMainWindow):
         self.move(x, y)
 
     def _init_ui(self, uninstall_mode: bool = False):
-        self.setStyleSheet("""
-            QMainWindow {
-                background-color: #E5ECF6;
-            }
-            QWidget#body_host, QWidget#grid_host, QWidget#adv_host {
+        self.setStyleSheet(f"""
+            QMainWindow {{
+                background-color: #EAEFF6;
+            }}
+            QWidget#body_host, QWidget#grid_host, QWidget#adv_host {{
                 background: transparent;
                 border: none;
-            }
-            QWidget {
+            }}
+            QWidget {{
                 color: #0F172A;
-                font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-            }
-            QScrollBar:vertical {
+                font-family: '{self._text_font}', 'Segoe UI', sans-serif;
+            }}
+            QScrollBar:vertical {{
                 background: transparent;
                 width: 6px;
                 margin: 2px;
-            }
-            QScrollBar::handle:vertical {
-                background: rgba(15, 23, 42, 0.25);
+            }}
+            QScrollBar::handle:vertical {{
+                background: rgba(15, 23, 42, 0.22);
                 border-radius: 3px;
                 min-height: 24px;
-            }
-            QScrollBar::handle:vertical:hover {
-                background: rgba(15, 23, 42, 0.45);
-            }
-            QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
+            }}
+            QScrollBar::handle:vertical:hover {{
+                background: rgba(15, 23, 42, 0.42);
+            }}
+            QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{
                 height: 0px;
-            }
-            QFrame#header_bar {
+            }}
+            QFrame#header_bar {{
                 background: transparent;
                 border: none;
-            }
-            QFrame#footer_bar {
-                background-color: rgba(226, 234, 244, 0.90);
-                border: none;
-            }
-            QFrame#panel_card {
-                background-color: rgba(255, 255, 255, 0.78);
-                border: none;
+            }}
+            QFrame#footer_bar {{
+                background-color: rgba(246, 248, 252, 0.92);
+                border-top: 1px solid rgba(15, 23, 42, 0.08);
+            }}
+            QFrame#panel_card {{
+                background-color: rgba(255, 255, 255, 0.80);
+                border: 1px solid rgba(15, 23, 42, 0.06);
+                border-radius: 10px;
+            }}
+            QFrame#trust_pill {{
+                background-color: rgba(15, 23, 42, 0.55);
+                border: 1px solid rgba(52, 211, 153, 0.35);
                 border-radius: 12px;
-            }
-            QFrame#trust_pill {
-                background-color: rgba(255, 255, 255, 0.14);
-                border: none;
-                border-radius: 13px;
-            }
-            QFrame#segmented_group {
-                background-color: rgba(15, 23, 42, 0.09);
-                border: none;
-                border-radius: 9px;
-            }
-            QPushButton {
-                background-color: #FFFFFF;
-                color: #0F172A;
+            }}
+            QFrame#segmented_group {{
+                background-color: rgba(15, 23, 42, 0.08);
                 border: none;
                 border-radius: 8px;
-                padding: 6px 12px;
+            }}
+            QPushButton {{
+                background-color: #FFFFFF;
+                color: #0F172A;
+                border: 1px solid rgba(15, 23, 42, 0.08);
+                border-radius: 7px;
+                padding: 5px 11px;
                 font-size: 12px;
                 font-weight: 600;
-            }
-            QPushButton:hover {
-                background-color: #F1F5F9;
-            }
-            QPushButton:disabled {
-                background-color: rgba(255, 255, 255, 0.48);
+            }}
+            QPushButton:hover {{
+                background-color: #F8FAFC;
+                border-color: rgba(15, 23, 42, 0.16);
+            }}
+            QPushButton:disabled {{
+                background-color: rgba(255, 255, 255, 0.52);
                 color: #94A3B8;
-            }
-            QPushButton#seg_btn {
+                border-color: rgba(15, 23, 42, 0.05);
+            }}
+            QPushButton#btn_card_run {{
+                padding: 2px 8px;
+                font-size: 11px;
+                border-radius: 6px;
+            }}
+            QPushButton#seg_btn {{
                 background-color: transparent;
-                color: #334155;
+                color: #475569;
+                border: none;
+                border-radius: 6px;
+                padding: 3px 11px;
+                font-size: 11px;
+                font-weight: 600;
+            }}
+            QPushButton#seg_btn:checked {{
+                background-color: #FFFFFF;
+                color: #0F172A;
+                border: 1px solid rgba(15, 23, 42, 0.08);
+            }}
+            QPushButton#seg_btn:hover:!checked {{
+                color: #0F172A;
+            }}
+            QPushButton#btn_primary {{
+                background: qlineargradient(
+                    x1:0, y1:0, x2:1, y2:0,
+                    stop:0 #0F172A, stop:1 #1E293B
+                );
+                color: #FFFFFF;
                 border: none;
                 border-radius: 7px;
-                padding: 4px 12px;
-                font-size: 11.5px;
-                font-weight: 600;
-            }
-            QPushButton#seg_btn:checked {
-                background-color: #0F172A;
-                color: #FFFFFF;
-            }
-            QPushButton#seg_btn:hover:!checked {
-                color: #0F172A;
-            }
-            QPushButton#btn_primary {
-                background: qlineargradient(
-                    x1:0, y1:0, x2:1, y2:0,
-                    stop:0 #1D4ED8, stop:0.55 #2563EB, stop:1 #7C3AED
-                );
-                color: #FFFFFF;
-                border: none;
-                border-radius: 8px;
-                padding: 7px 17px;
+                padding: 7px 16px;
                 font-size: 12px;
-                font-weight: 700;
-            }
-            QPushButton#btn_primary:hover {
+                font-weight: 600;
+            }}
+            QPushButton#btn_primary:hover {{
                 background: qlineargradient(
                     x1:0, y1:0, x2:1, y2:0,
-                    stop:0 #1E40AF, stop:0.55 #1D4ED8, stop:1 #6D28D9
+                    stop:0 #1E3A8A, stop:1 #2563EB
                 );
-            }
-            QPushButton#btn_primary:disabled {
+            }}
+            QPushButton#btn_primary:disabled {{
                 background: #94A3B8;
                 color: #F8FAFC;
-            }
-            QPushButton#btn_danger_ghost {
+            }}
+            QPushButton#btn_danger_ghost {{
                 background-color: #FFFFFF;
                 color: #B91C1C;
-                border: none;
-                border-radius: 8px;
-                padding: 6px 12px;
+                border: 1px solid rgba(185, 28, 28, 0.18);
+                border-radius: 7px;
+                padding: 5px 11px;
                 font-size: 12px;
                 font-weight: 600;
-            }
-            QPushButton#btn_danger_ghost:hover {
-                background-color: #FEE2E2;
-            }
-            QPushButton#btn_danger_ghost:disabled {
+            }}
+            QPushButton#btn_danger_ghost:hover {{
+                background-color: #FEF2F2;
+            }}
+            QPushButton#btn_danger_ghost:disabled {{
                 color: #94A3B8;
-                background-color: rgba(255, 255, 255, 0.48);
-            }
-            QPushButton#btn_link {
+                border-color: rgba(15, 23, 42, 0.05);
+                background-color: rgba(255, 255, 255, 0.52);
+            }}
+            QPushButton#btn_link {{
                 background-color: transparent;
-                color: #0F172A;
+                color: #1E40AF;
                 border: none;
                 padding: 2px 4px;
                 font-size: 11px;
-                font-weight: 700;
-            }
-            QPushButton#btn_link:hover {
-                color: #2563EB;
+                font-weight: 600;
+            }}
+            QPushButton#btn_link:hover {{
+                color: #1D4ED8;
                 text-decoration: underline;
-            }
-            QProgressBar {
-                background-color: rgba(15, 23, 42, 0.12);
+            }}
+            QProgressBar {{
+                background-color: rgba(15, 23, 42, 0.10);
                 border: none;
-                border-radius: 4px;
-                height: 8px;
+                border-radius: 3px;
+                height: 6px;
                 text-align: center;
                 color: transparent;
-            }
-            QProgressBar::chunk {
+            }}
+            QProgressBar::chunk {{
                 background: qlineargradient(
                     x1:0, y1:0, x2:1, y2:0,
-                    stop:0 #06B6D4, stop:0.5 #2563EB, stop:1 #7C3AED
+                    stop:0 #0EA5E9, stop:1 #2563EB
                 );
-                border-radius: 4px;
-            }
-            QPlainTextEdit {
-                background-color: rgba(255, 255, 255, 0.85);
+                border-radius: 3px;
+            }}
+            QPlainTextEdit {{
+                background-color: rgba(255, 255, 255, 0.88);
                 color: #0F172A;
-                border: none;
-                border-radius: 8px;
+                border: 1px solid rgba(15, 23, 42, 0.08);
+                border-radius: 7px;
                 font-family: Consolas, monospace;
                 font-size: 11px;
                 padding: 6px;
-            }
+            }}
         """)
 
         central = WatercolorCanvas(self)
@@ -985,30 +956,33 @@ class SuiteInstallerWindow(QMainWindow):
         root_layout.setSpacing(0)
 
         # ------------------------------------------------------------------
-        # 1. HEADER ACUARELA OSCURO CON NUEVO LOGO DE IA LOCAL
+        # 1. HEADER OBSIDIANA CON EL NÚCLEO SOBERANO + INDICADOR DE PRIVACIDAD
         # ------------------------------------------------------------------
         header = WatercolorHeaderBar(central)
         header.setObjectName("header_bar")
         header_layout = QHBoxLayout(header)
-        header_layout.setContentsMargins(18, 10, 18, 10)
-        header_layout.setSpacing(12)
+        header_layout.setContentsMargins(18, 8, 18, 8)
+        header_layout.setSpacing(11)
 
         logo_lbl = QLabel(header)
-        logo_lbl.setFixedSize(42, 42)
-        logo_lbl.setPixmap(render_brand_logo_pixmap(42))
+        logo_lbl.setFixedSize(36, 36)
+        logo_lbl.setPixmap(render_brand_logo_pixmap(36))
         logo_lbl.setStyleSheet("background: transparent;")
         header_layout.addWidget(logo_lbl)
 
         title_col = QVBoxLayout()
-        title_col.setSpacing(1)
+        title_col.setSpacing(0)
         lbl_brand = QLabel("Suite IA Local", header)
         lbl_brand.setStyleSheet(
-            "font-size: 17px; font-weight: 700; color: #FFFFFF; background: transparent;"
+            f"font-family: '{self._display_font}'; font-size: 17px; "
+            "font-weight: 700; color: #F8FAFC; background: transparent;"
         )
         title_col.addWidget(lbl_brand)
 
-        lbl_sub = QLabel(f"Ecosistema de IA 100% en tu PC · Versión {APP_VERSION}", header)
-        lbl_sub.setStyleSheet("font-size: 11.5px; color: #CBD5E1; background: transparent;")
+        lbl_sub = QLabel(f"IA soberana en tu PC · Versión {APP_VERSION}", header)
+        lbl_sub.setStyleSheet(
+            f"font-family: '{self._text_font}'; font-size: 11px; color: #94A3B8; background: transparent;"
+        )
         title_col.addWidget(lbl_sub)
         header_layout.addLayout(title_col)
 
@@ -1017,17 +991,18 @@ class SuiteInstallerWindow(QMainWindow):
         trust_pill = QFrame(header)
         trust_pill.setObjectName("trust_pill")
         trust_layout = QHBoxLayout(trust_pill)
-        trust_layout.setContentsMargins(10, 4, 12, 4)
+        trust_layout.setContentsMargins(10, 4, 11, 4)
         trust_layout.setSpacing(6)
 
         trust_ico = QLabel(trust_pill)
-        trust_ico.setPixmap(make_ui_icon("shield_check", "#FFFFFF", 14, stroke_width=2.0).pixmap(14, 14))
+        trust_ico.setPixmap(make_ui_icon("shield_check", "#34D399", 13, stroke_width=2.0).pixmap(13, 13))
         trust_ico.setStyleSheet("background: transparent;")
         trust_layout.addWidget(trust_ico)
 
-        trust_txt = QLabel("100% Local · Verificado SHA-256", trust_pill)
+        trust_txt = QLabel("100% Offline · Sin nube · SHA-256", trust_pill)
         trust_txt.setStyleSheet(
-            "color: #FFFFFF; font-size: 11px; font-weight: 700; background: transparent;"
+            f"font-family: '{self._text_font}'; color: #E2E8F0; "
+            "font-size: 11px; font-weight: 600; background: transparent;"
         )
         trust_layout.addWidget(trust_txt)
         header_layout.addWidget(trust_pill)
@@ -1035,25 +1010,30 @@ class SuiteInstallerWindow(QMainWindow):
         root_layout.addWidget(header)
 
         # ------------------------------------------------------------------
-        # 2. CUERPO PRINCIPAL CON BANNER ACUARELA + TARJETAS BENTO SIN BORDES
+        # 2. CUERPO CENTRAL (#EAEFF6)
         # ------------------------------------------------------------------
         body = QWidget(central)
         body.setObjectName("body_host")
         body_layout = QVBoxLayout(body)
-        body_layout.setContentsMargins(18, 11, 18, 8)
-        body_layout.setSpacing(9)
+        body_layout.setContentsMargins(16, 7, 16, 5)
+        body_layout.setSpacing(5)
 
-        self.showcase_banner = ShowcaseBannerWidget(body)
+        self.showcase_banner = ShowcaseBannerWidget(
+            display_font=self._display_font,
+            text_font=self._text_font,
+            parent=body,
+        )
         self.showcase_banner.app_navigated.connect(self._on_banner_navigated)
         body_layout.addWidget(self.showcase_banner)
 
+        # Barra segmentada + resumen
         top_controls = QHBoxLayout()
-        top_controls.setSpacing(10)
+        top_controls.setSpacing(8)
 
         seg_frame = QFrame(body)
         seg_frame.setObjectName("segmented_group")
         seg_layout = QHBoxLayout(seg_frame)
-        seg_layout.setContentsMargins(3, 3, 3, 3)
+        seg_layout.setContentsMargins(2, 2, 2, 2)
         seg_layout.setSpacing(2)
 
         self.preset_group = QButtonGroup(self)
@@ -1086,23 +1066,25 @@ class SuiteInstallerWindow(QMainWindow):
 
         self.lbl_selection_count = QLabel("", body)
         self.lbl_selection_count.setStyleSheet(
-            "color: #0F172A; font-size: 11.5px; font-weight: 700; background: transparent;"
+            f"font-family: '{self._text_font}'; color: #475569; font-size: 11px; "
+            "font-weight: 600; background: transparent;"
         )
         top_controls.addWidget(self.lbl_selection_count)
         body_layout.addLayout(top_controls)
 
-        scroll = QScrollArea(body)
-        scroll.setWidgetResizable(True)
-        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        scroll.setFrameShape(QFrame.Shape.NoFrame)
-        scroll.setStyleSheet("QScrollArea { background: transparent; border: none; }")
+        # Rejilla Bento compacta (todas las 5 tarjetas visibles incluso en 740x520)
+        self.scroll_area = QScrollArea(body)
+        self.scroll_area.setWidgetResizable(True)
+        self.scroll_area.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.scroll_area.setFrameShape(QFrame.Shape.NoFrame)
+        self.scroll_area.setStyleSheet("QScrollArea { background: transparent; border: none; }")
 
         grid_host = QWidget()
         grid_host.setObjectName("grid_host")
         bento_grid = QGridLayout(grid_host)
-        bento_grid.setContentsMargins(0, 0, 4, 0)
-        bento_grid.setHorizontalSpacing(9)
-        bento_grid.setVerticalSpacing(7)
+        bento_grid.setContentsMargins(0, 0, 2, 0)
+        bento_grid.setHorizontalSpacing(8)
+        bento_grid.setVerticalSpacing(5)
         bento_grid.setColumnStretch(0, 1)
         bento_grid.setColumnStretch(1, 1)
 
@@ -1117,7 +1099,7 @@ class SuiteInstallerWindow(QMainWindow):
         fallback_row = 3
         for spec in SUITE_CATALOG:
             aid = spec["id"]
-            card = AppCardWidget(spec, grid_host)
+            card = AppCardWidget(spec, text_font=self._text_font, parent=grid_host)
             card.clicked.connect(lambda clicked_id: self._spotlight_app(clicked_id, animate=True, user_triggered=True))
             card.checkbox.toggled.connect(lambda checked, tid=aid: self._on_card_checkbox_toggled(tid, checked))
             card.btn_run.clicked.connect(lambda _c, tid=aid: self.engine.launch_app(tid))
@@ -1135,56 +1117,58 @@ class SuiteInstallerWindow(QMainWindow):
                 fallback_row += 1
 
         bento_grid.setRowStretch(fallback_row, 1)
-        scroll.setWidget(grid_host)
-        body_layout.addWidget(scroll, 1)
+        self.scroll_area.setWidget(grid_host)
+        body_layout.addWidget(self.scroll_area, 1)
 
-        # Panel de opciones sin bordes
+        # Tira unificada de opciones + cajón colapsable
         opts_card = QFrame(body)
         opts_card.setObjectName("panel_card")
         opts_layout = QVBoxLayout(opts_card)
-        opts_layout.setContentsMargins(13, 9, 13, 9)
-        opts_layout.setSpacing(6)
+        opts_layout.setContentsMargins(12, 6, 12, 6)
+        opts_layout.setSpacing(5)
 
         chk_row = QHBoxLayout()
-        chk_row.setSpacing(14)
+        chk_row.setSpacing(12)
 
         self.chk_prepare_models = VectorCheckBox(
-            "Pre-descargar modelos de IA requeridos (listo 100% offline)",
+            "Incluir motores de IA locales (listos para usar sin internet)",
             opts_card,
+            font_family=self._text_font,
         )
         self.chk_prepare_models.setChecked(True)
         chk_row.addWidget(self.chk_prepare_models)
 
         chk_row.addStretch()
 
-        self.chk_desktop = VectorCheckBox("Crear accesos en el Escritorio", opts_card)
+        self.chk_desktop = VectorCheckBox(
+            "Acceso en Escritorio",
+            opts_card,
+            font_family=self._text_font,
+        )
         self.chk_desktop.setChecked(False)
         chk_row.addWidget(self.chk_desktop)
-        opts_layout.addLayout(chk_row)
 
-        meta_row = QHBoxLayout()
-        meta_row.setSpacing(8)
-        self.lbl_root = QLabel(
-            f"Destino: {self.engine.install_root} (sin permisos de Administrador)",
-            opts_card,
-        )
-        self.lbl_root.setStyleSheet("color: #334155; font-size: 11px; background: transparent;")
-        meta_row.addWidget(self.lbl_root, 1)
-
-        self.btn_advanced = QPushButton("Opciones avanzadas", opts_card)
+        self.btn_advanced = QPushButton("Ruta y opciones", opts_card)
         self.btn_advanced.setObjectName("btn_link")
         self.btn_advanced.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.btn_advanced.setIcon(make_ui_icon("chevron_right", "#0F172A", 13))
-        self.btn_advanced.setIconSize(QSize(13, 13))
+        self.btn_advanced.setIcon(make_ui_icon("chevron_right", "#1E40AF", 12))
+        self.btn_advanced.setIconSize(QSize(12, 12))
         self.btn_advanced.clicked.connect(self._toggle_advanced_panel)
-        meta_row.addWidget(self.btn_advanced)
-        opts_layout.addLayout(meta_row)
+        chk_row.addWidget(self.btn_advanced)
+        opts_layout.addLayout(chk_row)
 
         self.advanced_panel = QWidget(opts_card)
         self.advanced_panel.setObjectName("adv_host")
         adv_layout = QVBoxLayout(self.advanced_panel)
         adv_layout.setContentsMargins(0, 4, 0, 0)
-        adv_layout.setSpacing(6)
+        adv_layout.setSpacing(5)
+
+        self.lbl_root = QLabel(
+            f"Destino: {self.engine.install_root} (sin permisos de Administrador)",
+            self.advanced_panel,
+        )
+        self.lbl_root.setStyleSheet("color: #475569; font-size: 11px; background: transparent;")
+        adv_layout.addWidget(self.lbl_root)
 
         src_row = QHBoxLayout()
         self.lbl_source = QLabel(self._source_text(), self.advanced_panel)
@@ -1198,7 +1182,7 @@ class SuiteInstallerWindow(QMainWindow):
 
         self.log_box = QPlainTextEdit(self.advanced_panel)
         self.log_box.setReadOnly(True)
-        self.log_box.setMaximumHeight(76)
+        self.log_box.setMaximumHeight(68)
         adv_layout.addWidget(self.log_box)
 
         self.advanced_panel.hide()
@@ -1206,42 +1190,47 @@ class SuiteInstallerWindow(QMainWindow):
 
         body_layout.addWidget(opts_card)
 
+        # Franja contextual: confianza en reposo -> progreso vivo durante instalación
         status_col = QVBoxLayout()
-        status_col.setSpacing(5)
-        self.lbl_status = QLabel("Haz clic en cualquier tarjeta para explorar sus funciones.", body)
+        status_col.setContentsMargins(2, 0, 2, 0)
+        status_col.setSpacing(4)
+        self.lbl_status = QLabel(self._idle_trust_text, body)
         self.lbl_status.setStyleSheet(
-            "color: #0F172A; font-size: 11.5px; font-weight: 600; background: transparent;"
+            f"font-family: '{self._text_font}'; color: #475569; font-size: 11px; "
+            "font-weight: 500; background: transparent;"
         )
         status_col.addWidget(self.lbl_status)
 
         self.progress_bar = QProgressBar(body)
         self.progress_bar.setRange(0, 100)
         self.progress_bar.setValue(0)
-        self.progress_bar.setFixedHeight(8)
+        self.progress_bar.setFixedHeight(6)
+        self.progress_bar.setVisible(False)
         status_col.addWidget(self.progress_bar)
         body_layout.addLayout(status_col)
 
         root_layout.addWidget(body, 1)
 
         # ------------------------------------------------------------------
-        # 3. FOOTER SIN BORDES CON ACCIONES DE ALTO CONTRASTE
+        # 3. FOOTER CON BOTÓN MAESTRO COHERENTE
         # ------------------------------------------------------------------
         footer = QFrame(central)
         footer.setObjectName("footer_bar")
         footer_layout = QHBoxLayout(footer)
-        footer_layout.setContentsMargins(18, 10, 18, 10)
-        footer_layout.setSpacing(10)
+        footer_layout.setContentsMargins(16, 8, 16, 8)
+        footer_layout.setSpacing(8)
 
-        self.btn_open_dir = QPushButton("Carpeta de instalación", footer)
-        self.btn_open_dir.setIcon(make_ui_icon("folder", "#0F172A", 14, stroke_width=1.9))
-        self.btn_open_dir.setIconSize(QSize(14, 14))
+        self.btn_open_dir = QPushButton("Carpeta", footer)
+        self.btn_open_dir.setToolTip("Abrir carpeta de instalación")
+        self.btn_open_dir.setIcon(make_ui_icon("folder", "#0F172A", 13, stroke_width=1.8))
+        self.btn_open_dir.setIconSize(QSize(13, 13))
         self.btn_open_dir.clicked.connect(self._open_install_root)
         footer_layout.addWidget(self.btn_open_dir)
 
         self.btn_uninstall = QPushButton("Desinstalar", footer)
         self.btn_uninstall.setObjectName("btn_danger_ghost")
-        self.btn_uninstall.setIcon(make_ui_icon("trash", "#B91C1C", 14, stroke_width=1.9))
-        self.btn_uninstall.setIconSize(QSize(14, 14))
+        self.btn_uninstall.setIcon(make_ui_icon("trash", "#B91C1C", 13, stroke_width=1.8))
+        self.btn_uninstall.setIconSize(QSize(13, 13))
         self.btn_uninstall.clicked.connect(self.start_uninstall)
         footer_layout.addWidget(self.btn_uninstall)
 
@@ -1253,8 +1242,8 @@ class SuiteInstallerWindow(QMainWindow):
 
         self.btn_install = QPushButton("Instalar Suite (5)", footer)
         self.btn_install.setObjectName("btn_primary")
-        self.btn_install.setIcon(make_ui_icon("download", "#FFFFFF", 15, stroke_width=2.0))
-        self.btn_install.setIconSize(QSize(15, 15))
+        self.btn_install.setIcon(make_ui_icon("download", "#38BDF8", 14, stroke_width=2.0))
+        self.btn_install.setIconSize(QSize(14, 14))
         self.btn_install.clicked.connect(self.start_install)
         footer_layout.addWidget(self.btn_install)
 
@@ -1279,10 +1268,10 @@ class SuiteInstallerWindow(QMainWindow):
         visible = not self.advanced_panel.isVisible()
         self.advanced_panel.setVisible(visible)
         ico_name = "chevron_down" if visible else "chevron_right"
-        self.btn_advanced.setIcon(make_ui_icon(ico_name, "#0F172A", 13))
+        self.btn_advanced.setIcon(make_ui_icon(ico_name, "#1E40AF", 12))
         avail = self._active_screen_geometry()
         if avail is not None:
-            max_h = max(430, avail.height() - 56)
+            max_h = max(480, avail.height() - 56)
             if self.height() > max_h:
                 self.resize(self.width(), max_h)
 
@@ -1375,7 +1364,7 @@ class SuiteInstallerWindow(QMainWindow):
         selected = self._selected_ids()
         total = len(self._checkboxes)
         count = len(selected)
-        self.lbl_selection_count.setText(f"{count} de {total} componentes seleccionados")
+        self.lbl_selection_count.setText(f"{count} de {total} · Listos offline")
         self._refresh_card_styles()
 
         if not self._busy:
@@ -1405,6 +1394,7 @@ class SuiteInstallerWindow(QMainWindow):
         self.btn_local_dir.setEnabled(not busy)
         self.chk_prepare_models.setEnabled(not busy)
         self.chk_desktop.setEnabled(not busy)
+        self.progress_bar.setVisible(bool(busy))
         if busy:
             self._carousel_timer.stop()
             self._cooldown_timer.stop()

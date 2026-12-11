@@ -14,12 +14,13 @@ from PyQt6.QtGui import (
     QPainterPath,
     QPen,
     QPixmap,
+    QPolygonF,
     QRadialGradient,
 )
 
 
 def render_brand_logo_pixmap(size: int = 44, dpr: int = 2) -> QPixmap:
-    """Renderiza el logotipo vectorial oficial de Suite IA Local: núcleo local + chispa IA sobre acuarela."""
+    """Renderiza el logotipo oficial de Suite IA Local: 'El Núcleo Soberano'."""
     px = max(16, int(size)) * max(1, int(dpr))
     pm = QPixmap(px, px)
     pm.fill(Qt.GlobalColor.transparent)
@@ -27,74 +28,75 @@ def render_brand_logo_pixmap(size: int = 44, dpr: int = 2) -> QPixmap:
 
     painter = QPainter(pm)
     painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
-    scale = size / 44.0
+    scale = size / 48.0
     painter.scale(scale, scale)
 
-    # Squircle base con degradado acuarela profundo + blooms luminosos
-    rect = QRectF(1.0, 1.0, 42.0, 42.0)
+    # Squircle contenedor en acuarela nocturna calibrada (#0B1120 -> #172554 -> #0E7490)
+    rect = QRectF(2.0, 2.0, 44.0, 44.0)
     clip = QPainterPath()
-    clip.addRoundedRect(rect, 10.5, 10.5)
+    clip.addRoundedRect(rect, 11.5, 11.5)
     painter.save()
     painter.setClipPath(clip)
 
-    base = QLinearGradient(0.0, 0.0, 44.0, 44.0)
-    base.setColorAt(0.0, QColor("#1E1B4B"))
-    base.setColorAt(0.55, QColor("#2563EB"))
-    base.setColorAt(1.0, QColor("#06B6D4"))
+    base = QLinearGradient(2.0, 2.0, 46.0, 46.0)
+    base.setColorAt(0.0, QColor("#0B1120"))
+    base.setColorAt(0.52, QColor("#172554"))
+    base.setColorAt(1.0, QColor("#0E7490"))
     painter.fillRect(rect, base)
 
-    bloom1 = QRadialGradient(QPointF(37.0, 8.0), 26.0)
-    c_violet = QColor("#C084FC")
-    c_violet.setAlpha(185)
-    bloom1.setColorAt(0.0, c_violet)
-    bloom1.setColorAt(1.0, QColor(192, 132, 252, 0))
+    bloom1 = QRadialGradient(QPointF(38.0, 10.0), 26.0)
+    c_sapphire = QColor("#60A5FA")
+    c_sapphire.setAlpha(125)
+    bloom1.setColorAt(0.0, c_sapphire)
+    bloom1.setColorAt(1.0, QColor(96, 165, 250, 0))
     painter.fillRect(rect, bloom1)
 
-    bloom2 = QRadialGradient(QPointF(8.0, 38.0), 24.0)
+    bloom2 = QRadialGradient(QPointF(10.0, 38.0), 25.0)
     c_cyan = QColor("#22D3EE")
-    c_cyan.setAlpha(165)
+    c_cyan.setAlpha(115)
     bloom2.setColorAt(0.0, c_cyan)
     bloom2.setColorAt(1.0, QColor(34, 211, 238, 0))
     painter.fillRect(rect, bloom2)
     painter.restore()
 
-    # Marco del procesador local (cómputo privado en tu propio PC)
-    core_pen = QPen(
-        QColor("#FFFFFF"),
-        2.0,
-        Qt.PenStyle.SolidLine,
-        Qt.PenCapStyle.RoundCap,
-        Qt.PenJoinStyle.RoundJoin,
-    )
-    painter.setPen(core_pen)
-    painter.setBrush(QColor(15, 23, 42, 48))
-    painter.drawRoundedRect(QRectF(11.5, 11.5, 21.0, 21.0), 5.0, 5.0)
+    # Borde interior sutil para definir silueta sobre cualquier barra de tareas
+    painter.setBrush(Qt.BrushStyle.NoBrush)
+    painter.setPen(QPen(QColor(255, 255, 255, 42), 1.0))
+    painter.drawRoundedRect(rect, 11.5, 11.5)
 
-    # Pines de hardware en los 4 lados (simbolizando ejecución local on-device)
-    pin_pen = QPen(QColor("#FFFFFF"), 1.9, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap)
-    painter.setPen(pin_pen)
-    for pos in (17.5, 26.5):
-        painter.drawLine(QPointF(pos, 7.6), QPointF(pos, 11.2))
-        painter.drawLine(QPointF(pos, 32.8), QPointF(pos, 36.4))
-        painter.drawLine(QPointF(7.6, pos), QPointF(11.2, pos))
-        painter.drawLine(QPointF(32.8, pos), QPointF(36.4, pos))
+    # Anillo de Soberanía: 2 arcos simétricos protectores en blanco puro
+    arc_rect = QRectF(10.5, 10.5, 27.0, 27.0)
+    ring_pen = QPen(QColor("#FFFFFF"), 2.8, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap)
+    painter.setPen(ring_pen)
+    painter.setBrush(Qt.BrushStyle.NoBrush)
 
-    # Estrella neuronal de 4 puntas (Inteligencia Artificial) centrada en el núcleo
+    arc1 = QPainterPath()
+    arc1.arcMoveTo(arc_rect, 35.0)
+    arc1.arcTo(arc_rect, 35.0, 125.0)
+    painter.drawPath(arc1)
+
+    arc2 = QPainterPath()
+    arc2.arcMoveTo(arc_rect, 215.0)
+    arc2.arcTo(arc_rect, 215.0, 125.0)
+    painter.drawPath(arc2)
+
+    # Núcleo Prismático Central (dos facetas nítidas: #FFFFFF + #A5F3FC)
     painter.setPen(Qt.PenStyle.NoPen)
+    left_facet = QPolygonF([
+        QPointF(24.0, 16.8),
+        QPointF(17.8, 24.0),
+        QPointF(24.0, 31.2),
+    ])
     painter.setBrush(QColor("#FFFFFF"))
-    spark = QPainterPath()
-    spark.moveTo(22.0, 15.2)
-    spark.quadTo(22.2, 21.4, 28.8, 22.0)
-    spark.quadTo(22.2, 22.6, 22.0, 28.8)
-    spark.quadTo(21.8, 22.6, 15.2, 22.0)
-    spark.quadTo(21.8, 21.4, 22.0, 15.2)
-    spark.closeSubpath()
-    painter.drawPath(spark)
+    painter.drawPolygon(left_facet)
 
-    # Dos micro-nodos de sinapsis diagonal
-    painter.setBrush(QColor("#E0F2FE"))
-    painter.drawEllipse(QPointF(27.6, 16.4), 1.35, 1.35)
-    painter.drawEllipse(QPointF(16.4, 27.6), 1.35, 1.35)
+    right_facet = QPolygonF([
+        QPointF(24.0, 16.8),
+        QPointF(30.2, 24.0),
+        QPointF(24.0, 31.2),
+    ])
+    painter.setBrush(QColor("#A5F3FC"))
+    painter.drawPolygon(right_facet)
 
     painter.end()
     return pm
@@ -288,6 +290,127 @@ def make_ui_icon(
             painter.drawLine(QPointF(pos, 17.5), QPointF(pos, 20.2))
             painter.drawLine(QPointF(3.8, pos), QPointF(6.5, pos))
             painter.drawLine(QPointF(17.5, pos), QPointF(20.2, pos))
+
+    painter.end()
+    return QIcon(pm)
+
+
+def make_duotone_app_icon(
+    name: str,
+    stroke_color: str = "#FFFFFF",
+    accent_color: str = "#7DD3FC",
+    size: int = 24,
+    accent_alpha: int = 125,
+) -> QIcon:
+    """Genera iconos vectoriales duotono 2x DPI propios de cada módulo de Suite IA Local."""
+    dpr = 2
+    px = max(14, int(size)) * dpr
+    pm = QPixmap(px, px)
+    pm.fill(Qt.GlobalColor.transparent)
+    pm.setDevicePixelRatio(dpr)
+
+    painter = QPainter(pm)
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+    painter.scale(size / 24.0, size / 24.0)
+
+    fill_col = QColor(accent_color)
+    fill_col.setAlpha(max(20, min(255, int(accent_alpha))))
+
+    pen = QPen(QColor(stroke_color), 1.8, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin)
+
+    if name == "launcher":
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(fill_col)
+        painter.drawRoundedRect(QRectF(4.0, 4.0, 6.8, 6.8), 1.8, 1.8)
+        painter.drawRoundedRect(QRectF(13.2, 13.2, 6.8, 6.8), 1.8, 1.8)
+
+        painter.setPen(pen)
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.drawRoundedRect(QRectF(4.0, 4.0, 6.8, 6.8), 1.8, 1.8)
+        painter.drawRoundedRect(QRectF(13.2, 4.0, 6.8, 6.8), 1.8, 1.8)
+        painter.drawRoundedRect(QRectF(4.0, 13.2, 6.8, 6.8), 1.8, 1.8)
+        painter.drawRoundedRect(QRectF(13.2, 13.2, 6.8, 6.8), 1.8, 1.8)
+
+    elif name == "meeting":
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(fill_col)
+        painter.drawRoundedRect(QRectF(9.0, 3.2, 6.0, 10.4), 3.0, 3.0)
+
+        painter.setPen(pen)
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.drawRoundedRect(QRectF(9.0, 3.2, 6.0, 10.4), 3.0, 3.0)
+        arc = QPainterPath()
+        arc.moveTo(5.8, 10.8)
+        arc.arcTo(QRectF(5.8, 5.2, 12.4, 11.6), 180, 180)
+        painter.drawPath(arc)
+        painter.drawLine(QPointF(12.0, 16.8), QPointF(12.0, 20.6))
+        painter.drawLine(QPointF(8.6, 20.6), QPointF(15.4, 20.6))
+
+        wave_pen = QPen(fill_col, 1.6, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap)
+        painter.setPen(wave_pen)
+        w1 = QPainterPath()
+        w1.arcMoveTo(QRectF(2.8, 4.5, 18.4, 11.0), 150)
+        w1.arcTo(QRectF(2.8, 4.5, 18.4, 11.0), 150, 60)
+        painter.drawPath(w1)
+
+    elif name == "audio_translate":
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(fill_col)
+        painter.drawRoundedRect(QRectF(9.2, 4.0, 5.6, 16.0), 2.8, 2.8)
+
+        painter.setPen(pen)
+        painter.drawLine(QPointF(4.4, 10.0), QPointF(4.4, 14.0))
+        painter.drawLine(QPointF(8.2, 7.0), QPointF(8.2, 17.0))
+        painter.drawLine(QPointF(12.0, 4.2), QPointF(12.0, 19.8))
+        painter.drawLine(QPointF(15.8, 7.6), QPointF(15.8, 16.4))
+        painter.drawLine(QPointF(19.6, 10.0), QPointF(19.6, 14.0))
+
+    elif name == "text_translate":
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(fill_col)
+        painter.drawRoundedRect(QRectF(3.2, 5.2, 10.4, 10.8), 2.5, 2.5)
+
+        painter.setPen(pen)
+        painter.drawLine(QPointF(4.6, 7.4), QPointF(12.2, 7.4))
+        painter.drawLine(QPointF(8.4, 5.0), QPointF(8.4, 7.4))
+        p1 = QPainterPath()
+        p1.moveTo(10.8, 7.4)
+        p1.quadTo(9.8, 12.6, 5.0, 14.8)
+        painter.drawPath(p1)
+        p2 = QPainterPath()
+        p2.moveTo(6.4, 9.6)
+        p2.quadTo(8.5, 12.8, 11.4, 14.6)
+        painter.drawPath(p2)
+        painter.drawLine(QPointF(13.8, 19.2), QPointF(16.8, 11.0))
+        painter.drawLine(QPointF(16.8, 11.0), QPointF(19.8, 19.2))
+        painter.drawLine(QPointF(14.8, 16.4), QPointF(18.8, 16.4))
+
+    elif name == "viewer":
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(fill_col)
+        tri = QPainterPath()
+        tri.moveTo(10.2, 10.8)
+        tri.lineTo(15.6, 14.0)
+        tri.lineTo(10.2, 17.2)
+        tri.closeSubpath()
+        painter.drawPath(tri)
+
+        painter.setPen(pen)
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        doc = QPainterPath()
+        doc.moveTo(5.8, 3.4)
+        doc.lineTo(14.0, 3.4)
+        doc.lineTo(18.6, 8.0)
+        doc.lineTo(18.6, 20.6)
+        doc.lineTo(5.8, 20.6)
+        doc.closeSubpath()
+        painter.drawPath(doc)
+        painter.drawLine(QPointF(14.0, 3.4), QPointF(14.0, 8.0))
+        painter.drawLine(QPointF(14.0, 8.0), QPointF(18.6, 8.0))
+        painter.drawPath(tri)
+
+    else:
+        return make_ui_icon(name, stroke_color, size)
 
     painter.end()
     return QIcon(pm)
