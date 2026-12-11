@@ -18,6 +18,7 @@ if INSTALLER_DIR not in sys.path:
 
 from PyQt6.QtWidgets import QApplication
 
+from installer_assets import make_brand_icon, make_ui_icon, render_brand_logo_pixmap
 from installer_core import (
     SUITE_CATALOG,
     SuiteInstallerEngine,
@@ -94,10 +95,26 @@ class TestSuiteInstaller(unittest.TestCase):
             self.assertTrue(ok_uninst)
             self.assertFalse(engine.get_app_status("widget_lanzador")["installed"])
 
+    def test_brand_assets_and_ico_header(self):
+        pm = render_brand_logo_pixmap(44)
+        self.assertFalse(pm.isNull())
+        self.assertGreater(pm.width(), 0)
+        icon = make_brand_icon()
+        self.assertFalse(icon.isNull())
+        self.assertFalse(make_ui_icon("shield_check").isNull())
+        ico_path = os.path.join(INSTALLER_DIR, "suite_ia_installer.ico")
+        self.assertTrue(os.path.isfile(ico_path))
+        with open(ico_path, "rb") as fh:
+            self.assertEqual(fh.read(4), b"\x00\x00\x01\x00")
+
     def test_installer_window_headless(self):
         win = SuiteInstallerWindow()
         try:
             self.assertEqual(len(win._checkboxes), len(SUITE_CATALOG))
+            self.assertTrue(win.chk_prepare_models.isChecked())
+            self.assertFalse(win.advanced_panel.isVisible())
+            self.assertNotIn("⚡", win.windowTitle())
+            self.assertNotIn("⬇", win.btn_install.text())
             win._select_preset("essential")
             self.assertTrue(win._checkboxes["widget_lanzador"].isChecked())
             self.assertTrue(win._checkboxes["asistente_reunion"].isChecked())

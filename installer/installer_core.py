@@ -33,6 +33,10 @@ SUITE_CATALOG: List[Dict[str, Any]] = [
         "exe_name": "WidgetLanzadorAppsIA.exe",
         "zip_asset": "WidgetLanzadorAppsIA-win64-portable.zip",
         "default_selected": True,
+        "has_ai_models": False,
+        "icon_key": "launcher",
+        "accent_bg": "#EFF6FF",
+        "accent_fg": "#1D4ED8",
     },
     {
         "id": "asistente_reunion",
@@ -43,6 +47,10 @@ SUITE_CATALOG: List[Dict[str, Any]] = [
         "exe_name": "AsistenteDeReunion.exe",
         "zip_asset": "AsistenteDeReunion-win64-portable.zip",
         "default_selected": True,
+        "has_ai_models": True,
+        "icon_key": "meeting",
+        "accent_bg": "#ECFDF5",
+        "accent_fg": "#047857",
     },
     {
         "id": "traductor_audio",
@@ -53,6 +61,10 @@ SUITE_CATALOG: List[Dict[str, Any]] = [
         "exe_name": "TraductorAudio.exe",
         "zip_asset": "TraductorAudio-win64-portable.zip",
         "default_selected": True,
+        "has_ai_models": True,
+        "icon_key": "audio_translate",
+        "accent_bg": "#ECFEFF",
+        "accent_fg": "#0E7490",
     },
     {
         "id": "traductor_local",
@@ -63,6 +75,10 @@ SUITE_CATALOG: List[Dict[str, Any]] = [
         "exe_name": "TraductorLocal.exe",
         "zip_asset": "TraductorLocal-win64-portable.zip",
         "default_selected": True,
+        "has_ai_models": True,
+        "icon_key": "text_translate",
+        "accent_bg": "#F5F3FF",
+        "accent_fg": "#6D28D9",
     },
     {
         "id": "visor_sesiones",
@@ -73,6 +89,10 @@ SUITE_CATALOG: List[Dict[str, Any]] = [
         "exe_name": "VisorSesiones.exe",
         "zip_asset": "VisorSesiones-win64-portable.zip",
         "default_selected": True,
+        "has_ai_models": False,
+        "icon_key": "viewer",
+        "accent_bg": "#EEF2FF",
+        "accent_fg": "#4338CA",
     },
 ]
 
@@ -333,6 +353,7 @@ class SuiteInstallerEngine:
         create_desktop_shortcuts: bool = False,
         create_shortcuts: bool = True,
         register_in_windows: bool = True,
+        prepare_models: bool = False,
         progress_cb: Optional[Callable[[int, str], None]] = None,
     ) -> Dict[str, Any]:
         if app_id not in _CATALOG_BY_ID:
@@ -415,12 +436,32 @@ class SuiteInstallerEngine:
         if register_in_windows:
             self._register_windows_uninstall()
 
+        models_prepared = False
+        if prepare_models and spec.get("has_ai_models", False) and os.path.isfile(exe_path):
+            if progress_cb:
+                progress_cb(90, f"Preparando modelos de IA para {spec['name']}...")
+            try:
+                creation_flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+                prep = subprocess.run(
+                    [exe_path, "--prepare-models"],
+                    cwd=target_dir,
+                    creationflags=creation_flags,
+                    capture_output=True,
+                    text=True,
+                    timeout=900,
+                    check=False,
+                )
+                models_prepared = (prep.returncode == 0)
+            except Exception:
+                models_prepared = False
+
         manifest = self.load_manifest()
         manifest.setdefault("apps", {})[app_id] = {
             "name": spec["name"],
             "folder_name": spec["folder_name"],
             "exe_name": spec["exe_name"],
             "version": version_tag,
+            "models_prepared": models_prepared,
             "installed_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         }
         self.save_manifest(manifest)
