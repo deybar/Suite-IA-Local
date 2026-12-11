@@ -115,6 +115,7 @@ class TestSuiteInstaller(unittest.TestCase):
             self.assertTrue(spec.get("category"))
             self.assertTrue(spec.get("tagline"))
             self.assertGreaterEqual(len(spec.get("highlights") or []), 3)
+            self.assertEqual(len(spec.get("wc_colors") or []), 3)
 
         win = SuiteInstallerWindow()
         try:

@@ -48,6 +48,7 @@ SUITE_CATALOG: List[Dict[str, Any]] = [
         "banner_start": "#15243D",
         "banner_end": "#1E3A5F",
         "banner_accent": "#60A5FA",
+        "wc_colors": ["#1D4ED8", "#0284C7", "#6366F1"],
     },
     {
         "id": "asistente_reunion",
@@ -73,6 +74,7 @@ SUITE_CATALOG: List[Dict[str, Any]] = [
         "banner_start": "#132A2E",
         "banner_end": "#164E4A",
         "banner_accent": "#34D399",
+        "wc_colors": ["#047857", "#0D9488", "#06B6D4"],
     },
     {
         "id": "traductor_audio",
@@ -98,6 +100,7 @@ SUITE_CATALOG: List[Dict[str, Any]] = [
         "banner_start": "#12283A",
         "banner_end": "#164E63",
         "banner_accent": "#38BDF8",
+        "wc_colors": ["#0369A1", "#06B6D4", "#4F46E5"],
     },
     {
         "id": "traductor_local",
@@ -123,6 +126,7 @@ SUITE_CATALOG: List[Dict[str, Any]] = [
         "banner_start": "#1E1B3A",
         "banner_end": "#312E6B",
         "banner_accent": "#A78BFA",
+        "wc_colors": ["#6D28D9", "#C026D3", "#2563EB"],
     },
     {
         "id": "visor_sesiones",
@@ -148,6 +152,7 @@ SUITE_CATALOG: List[Dict[str, Any]] = [
         "banner_start": "#1A223D",
         "banner_end": "#2A3566",
         "banner_accent": "#818CF8",
+        "wc_colors": ["#3730A3", "#2563EB", "#9333EA"],
     },
 ]
 

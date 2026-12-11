@@ -14,11 +14,12 @@ from PyQt6.QtGui import (
     QPainterPath,
     QPen,
     QPixmap,
+    QRadialGradient,
 )
 
 
 def render_brand_logo_pixmap(size: int = 44, dpr: int = 2) -> QPixmap:
-    """Renderiza el logotipo vectorial oficial de Suite IA Local sobre fondo cobalto."""
+    """Renderiza el logotipo vectorial oficial de Suite IA Local: núcleo local + chispa IA sobre acuarela."""
     px = max(16, int(size)) * max(1, int(dpr))
     pm = QPixmap(px, px)
     pm.fill(Qt.GlobalColor.transparent)
@@ -29,40 +30,71 @@ def render_brand_logo_pixmap(size: int = 44, dpr: int = 2) -> QPixmap:
     scale = size / 44.0
     painter.scale(scale, scale)
 
-    # Fondo redondeado con degradado corporativo (#1E3A8A -> #2563EB)
+    # Squircle base con degradado acuarela profundo + blooms luminosos
     rect = QRectF(1.0, 1.0, 42.0, 42.0)
-    grad = QLinearGradient(0.0, 0.0, 44.0, 44.0)
-    grad.setColorAt(0.0, QColor("#1E3A8A"))
-    grad.setColorAt(1.0, QColor("#2563EB"))
+    clip = QPainterPath()
+    clip.addRoundedRect(rect, 10.5, 10.5)
+    painter.save()
+    painter.setClipPath(clip)
 
-    painter.setBrush(grad)
-    painter.setPen(QPen(QColor(255, 255, 255, 58), 1.1))
-    painter.drawRoundedRect(rect, 10.0, 10.0)
+    base = QLinearGradient(0.0, 0.0, 44.0, 44.0)
+    base.setColorAt(0.0, QColor("#1E1B4B"))
+    base.setColorAt(0.55, QColor("#2563EB"))
+    base.setColorAt(1.0, QColor("#06B6D4"))
+    painter.fillRect(rect, base)
 
-    # Contorno limpio de escudo geométrico
-    shield = QPainterPath()
-    shield.moveTo(22.0, 8.2)
-    shield.lineTo(32.5, 12.2)
-    shield.lineTo(32.5, 21.8)
-    shield.quadTo(32.5, 30.2, 22.0, 35.6)
-    shield.quadTo(11.5, 30.2, 11.5, 21.8)
-    shield.lineTo(11.5, 12.2)
-    shield.closeSubpath()
+    bloom1 = QRadialGradient(QPointF(37.0, 8.0), 26.0)
+    c_violet = QColor("#C084FC")
+    c_violet.setAlpha(185)
+    bloom1.setColorAt(0.0, c_violet)
+    bloom1.setColorAt(1.0, QColor(192, 132, 252, 0))
+    painter.fillRect(rect, bloom1)
 
-    painter.setBrush(QColor(255, 255, 255, 22))
-    painter.setPen(QPen(QColor("#FFFFFF"), 1.8, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
-    painter.drawPath(shield)
+    bloom2 = QRadialGradient(QPointF(8.0, 38.0), 24.0)
+    c_cyan = QColor("#22D3EE")
+    c_cyan.setAlpha(165)
+    bloom2.setColorAt(0.0, c_cyan)
+    bloom2.setColorAt(1.0, QColor(34, 211, 238, 0))
+    painter.fillRect(rect, bloom2)
+    painter.restore()
 
-    # 3 barras neurales / audio dentro del escudo (sin emojis)
+    # Marco del procesador local (cómputo privado en tu propio PC)
+    core_pen = QPen(
+        QColor("#FFFFFF"),
+        2.0,
+        Qt.PenStyle.SolidLine,
+        Qt.PenCapStyle.RoundCap,
+        Qt.PenJoinStyle.RoundJoin,
+    )
+    painter.setPen(core_pen)
+    painter.setBrush(QColor(15, 23, 42, 48))
+    painter.drawRoundedRect(QRectF(11.5, 11.5, 21.0, 21.0), 5.0, 5.0)
+
+    # Pines de hardware en los 4 lados (simbolizando ejecución local on-device)
+    pin_pen = QPen(QColor("#FFFFFF"), 1.9, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap)
+    painter.setPen(pin_pen)
+    for pos in (17.5, 26.5):
+        painter.drawLine(QPointF(pos, 7.6), QPointF(pos, 11.2))
+        painter.drawLine(QPointF(pos, 32.8), QPointF(pos, 36.4))
+        painter.drawLine(QPointF(7.6, pos), QPointF(11.2, pos))
+        painter.drawLine(QPointF(32.8, pos), QPointF(36.4, pos))
+
+    # Estrella neuronal de 4 puntas (Inteligencia Artificial) centrada en el núcleo
     painter.setPen(Qt.PenStyle.NoPen)
-    painter.setBrush(QColor("#E0F2FE"))
-    painter.drawRoundedRect(QRectF(16.2, 19.0, 2.5, 7.6), 1.25, 1.25)
-
     painter.setBrush(QColor("#FFFFFF"))
-    painter.drawRoundedRect(QRectF(20.75, 15.2, 2.5, 13.8), 1.25, 1.25)
+    spark = QPainterPath()
+    spark.moveTo(22.0, 15.2)
+    spark.quadTo(22.2, 21.4, 28.8, 22.0)
+    spark.quadTo(22.2, 22.6, 22.0, 28.8)
+    spark.quadTo(21.8, 22.6, 15.2, 22.0)
+    spark.quadTo(21.8, 21.4, 22.0, 15.2)
+    spark.closeSubpath()
+    painter.drawPath(spark)
 
-    painter.setBrush(QColor("#7DD3FC"))
-    painter.drawRoundedRect(QRectF(25.3, 17.8, 2.5, 9.6), 1.25, 1.25)
+    # Dos micro-nodos de sinapsis diagonal
+    painter.setBrush(QColor("#E0F2FE"))
+    painter.drawEllipse(QPointF(27.6, 16.4), 1.35, 1.35)
+    painter.drawEllipse(QPointF(16.4, 27.6), 1.35, 1.35)
 
     painter.end()
     return pm
