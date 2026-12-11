@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="Suite IA Local — El Núcleo Soberano">
+  <defs>
+    <linearGradient id="bgBase" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B1120" />
+      <stop offset="52%" stop-color="#172554" />
+      <stop offset="100%" stop-color="#0E7490" />
+    </linearGradient>
+    <radialGradient id="bloomSapphire" cx="79%" cy="21%" r="54%">
+      <stop offset="0%" stop-color="#60A5FA" stop-opacity="0.50" />
+      <stop offset="100%" stop-color="#60A5FA" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="bloomCyan" cx="21%" cy="79%" r="52%">
+      <stop offset="0%" stop-color="#22D3EE" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#22D3EE" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect x="2" y="2" width="44" height="44" rx="11.5" fill="url(#bgBase)" />
+  <rect x="2" y="2" width="44" height="44" rx="11.5" fill="url(#bloomSapphire)" />
+  <rect x="2" y="2" width="44" height="44" rx="11.5" fill="url(#bloomCyan)" />
+  <rect x="2" y="2" width="44" height="44" rx="11.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="1" />
+  <!-- Anillo de Soberanía: 2 arcos simétricos protectores -->
+  <path d="M 35.06 16.26 A 13.5 13.5 0 0 0 11.31 19.38" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" />
+  <path d="M 12.94 31.74 A 13.5 13.5 0 0 0 36.69 28.62" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" />
+  <!-- Núcleo Prismático Central (dos facetas nítidas) -->
+  <polygon points="24,16.8 17.8,24 24,31.2" fill="#FFFFFF" />
+  <polygon points="24,16.8 30.2,24 24,31.2" fill="#A5F3FC" />
+</svg>
