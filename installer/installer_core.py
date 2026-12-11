@@ -28,51 +28,131 @@ SUITE_CATALOG: List[Dict[str, Any]] = [
         "id": "widget_lanzador",
         "name": "Widget Lanzador Apps IA",
         "description": "Orquestador flotante multi-monitor, atajo global y estado en vivo.",
+        "category": "ORQUESTADOR CENTRAL",
+        "tagline": "Controla todo tu ecosistema privado desde un widget flotante siempre accesible.",
+        "highlights": [
+            "Acceso instantáneo en cualquier escritorio",
+            "Estado en vivo de grabación y reloj activo",
+            "Atajo global y soporte multi-monitor DPI",
+            "Lanzamiento unificado sin salir de tu flujo",
+        ],
         "repo": "deybar/WidgetLanzadorAppsIA",
         "folder_name": "WidgetLanzadorAppsIA",
         "exe_name": "WidgetLanzadorAppsIA.exe",
         "zip_asset": "WidgetLanzadorAppsIA-win64-portable.zip",
         "default_selected": True,
+        "has_ai_models": False,
+        "icon_key": "launcher",
+        "accent_bg": "#EFF6FF",
+        "accent_fg": "#1D4ED8",
+        "banner_start": "#0B1120",
+        "banner_end": "#1E3A8A",
+        "banner_accent": "#7DD3FC",
+        "wc_colors": ["#1E3A8A", "#2563EB", "#38BDF8"],
     },
     {
         "id": "asistente_reunion",
         "name": "Asistente de Reunión",
         "description": "Grabación dual, diarización CAM++, renombrado, compresión y minutas.",
+        "category": "REUNIONES E IA LOCAL",
+        "tagline": "Calidad de transcripción y diarización neuronal CAM++ sin enviar audio a la nube.",
+        "highlights": [
+            "Grabación dual (micrófono + audio del PC)",
+            "Separación neuronal de hablantes (CAM++)",
+            "Modo incógnito y barra flotante miniatura",
+            "Minutas Markdown, renombrado y compresión",
+        ],
         "repo": "deybar/AsistenteDeReunion",
         "folder_name": "AsistenteDeReunion",
         "exe_name": "AsistenteDeReunion.exe",
         "zip_asset": "AsistenteDeReunion-win64-portable.zip",
         "default_selected": True,
+        "has_ai_models": True,
+        "icon_key": "meeting",
+        "accent_bg": "#F0FDFA",
+        "accent_fg": "#0F766E",
+        "banner_start": "#0B1120",
+        "banner_end": "#0D9488",
+        "banner_accent": "#5EEAD4",
+        "wc_colors": ["#115E59", "#0D9488", "#2DD4BF"],
     },
     {
         "id": "traductor_audio",
         "name": "Traductor de Audio",
         "description": "Subtítulos bilingües EN→ES en vivo y timeline .json sincronizado.",
+        "category": "SUBTÍTULOS EN VIVO",
+        "tagline": "Motor Faster-Whisper en tu equipo para subtitular y traducir llamadas sin nube.",
+        "highlights": [
+            "Subtítulos bilingües EN → ES en tiempo real",
+            "Transcripción neuronal local Faster-Whisper",
+            "Timeline .json sincronizado con el audio",
+            "0% nube: tus llamadas nunca salen del PC",
+        ],
         "repo": "deybar/TraductorAudio",
         "folder_name": "TraductorAudio",
         "exe_name": "TraductorAudio.exe",
         "zip_asset": "TraductorAudio-win64-portable.zip",
         "default_selected": True,
+        "has_ai_models": True,
+        "icon_key": "audio_translate",
+        "accent_bg": "#F0F9FF",
+        "accent_fg": "#0369A1",
+        "banner_start": "#0B1120",
+        "banner_end": "#0284C7",
+        "banner_accent": "#67E8F9",
+        "wc_colors": ["#075985", "#0284C7", "#22D3EE"],
     },
     {
         "id": "traductor_local",
         "name": "Traductor Local (Texto)",
         "description": "Traducción instantánea EN↔ES al seleccionar texto + historial Markdown.",
+        "category": "TRADUCCIÓN DE TEXTO",
+        "tagline": "Precisión neuronal CTranslate2 en tu dispositivo para documentos confidenciales.",
+        "highlights": [
+            "Traduce texto seleccionado con atajo global",
+            "Motor neuronal CTranslate2 bidireccional EN ↔ ES",
+            "Historial automático exportable en Markdown",
+            "Glosario técnico personalizable sin nube",
+        ],
         "repo": "deybar/TraductorLocal",
         "folder_name": "TraductorLocal",
         "exe_name": "TraductorLocal.exe",
         "zip_asset": "TraductorLocal-win64-portable.zip",
         "default_selected": True,
+        "has_ai_models": True,
+        "icon_key": "text_translate",
+        "accent_bg": "#EEF2FF",
+        "accent_fg": "#4338CA",
+        "banner_start": "#0B1120",
+        "banner_end": "#4F46E5",
+        "banner_accent": "#A5B4FC",
+        "wc_colors": ["#312E81", "#4F46E5", "#818CF8"],
     },
     {
         "id": "visor_sesiones",
         "name": "Visor Unificado de Sesiones",
         "description": "Reproductor con timeline click-to-seek y actas Markdown/.json.",
+        "category": "HISTORIAL Y AUDIO",
+        "tagline": "Audita grabaciones y actas locales saltando al segundo exacto de cada frase.",
+        "highlights": [
+            "Reproductor sincronizado click-to-seek",
+            "Lectura unificada de actas Markdown y .json",
+            "Búsqueda rápida por hablante o palabra clave",
+            "Compatible con sesiones de toda la Suite",
+        ],
         "repo": "deybar/Suite-IA-Local",
         "folder_name": "VisorSesiones",
         "exe_name": "VisorSesiones.exe",
         "zip_asset": "VisorSesiones-win64-portable.zip",
         "default_selected": True,
+        "has_ai_models": False,
+        "icon_key": "viewer",
+        "accent_bg": "#EFF6FF",
+        "accent_fg": "#1E40AF",
+        "banner_start": "#0B1120",
+        "banner_end": "#3B82F6",
+        "banner_accent": "#93C5FD",
+        "wc_colors": ["#1E293B", "#3B82F6", "#60A5FA"],
     },
 ]
 
@@ -333,6 +413,7 @@ class SuiteInstallerEngine:
         create_desktop_shortcuts: bool = False,
         create_shortcuts: bool = True,
         register_in_windows: bool = True,
+        prepare_models: bool = False,
         progress_cb: Optional[Callable[[int, str], None]] = None,
     ) -> Dict[str, Any]:
         if app_id not in _CATALOG_BY_ID:
@@ -415,12 +496,32 @@ class SuiteInstallerEngine:
         if register_in_windows:
             self._register_windows_uninstall()
 
+        models_prepared = False
+        if prepare_models and spec.get("has_ai_models", False) and os.path.isfile(exe_path):
+            if progress_cb:
+                progress_cb(90, f"Preparando modelos de IA para {spec['name']}...")
+            try:
+                creation_flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+                prep = subprocess.run(
+                    [exe_path, "--prepare-models"],
+                    cwd=target_dir,
+                    creationflags=creation_flags,
+                    capture_output=True,
+                    text=True,
+                    timeout=900,
+                    check=False,
+                )
+                models_prepared = (prep.returncode == 0)
+            except Exception:
+                models_prepared = False
+
         manifest = self.load_manifest()
         manifest.setdefault("apps", {})[app_id] = {
             "name": spec["name"],
             "folder_name": spec["folder_name"],
             "exe_name": spec["exe_name"],
             "version": version_tag,
+            "models_prepared": models_prepared,
             "installed_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         }
         self.save_manifest(manifest)

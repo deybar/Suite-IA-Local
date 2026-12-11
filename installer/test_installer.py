@@ -16,8 +16,16 @@ INSTALLER_DIR = os.path.dirname(os.path.abspath(__file__))
 if INSTALLER_DIR not in sys.path:
     sys.path.insert(0, INSTALLER_DIR)
 
+from PyQt6.QtCore import QPoint, QPointF, Qt
+from PyQt6.QtGui import QGuiApplication, QMouseEvent
 from PyQt6.QtWidgets import QApplication
 
+from installer_assets import (
+    make_brand_icon,
+    make_duotone_app_icon,
+    make_ui_icon,
+    render_brand_logo_pixmap,
+)
 from installer_core import (
     SUITE_CATALOG,
     SuiteInstallerEngine,
@@ -94,10 +102,81 @@ class TestSuiteInstaller(unittest.TestCase):
             self.assertTrue(ok_uninst)
             self.assertFalse(engine.get_app_status("widget_lanzador")["installed"])
 
+    def test_brand_assets_and_ico_header(self):
+        pm = render_brand_logo_pixmap(44)
+        self.assertFalse(pm.isNull())
+        self.assertGreater(pm.width(), 0)
+        icon = make_brand_icon()
+        self.assertFalse(icon.isNull())
+        self.assertFalse(make_ui_icon("shield_check").isNull())
+        self.assertFalse(make_ui_icon("chevron_left").isNull())
+        self.assertFalse(make_duotone_app_icon("meeting", "#0F766E", "#5EEAD4", 24).isNull())
+        ico_path = os.path.join(INSTALLER_DIR, "suite_ia_installer.ico")
+        self.assertTrue(os.path.isfile(ico_path))
+        with open(ico_path, "rb") as fh:
+            self.assertEqual(fh.read(4), b"\x00\x00\x01\x00")
+
+    def test_catalog_banner_metadata_and_window_fit(self):
+        for spec in SUITE_CATALOG:
+            self.assertTrue(spec.get("category"))
+            self.assertTrue(spec.get("tagline"))
+            self.assertGreaterEqual(len(spec.get("highlights") or []), 3)
+            self.assertEqual(len(spec.get("wc_colors") or []), 3)
+
+        win = SuiteInstallerWindow()
+        try:
+            screen = QGuiApplication.primaryScreen()
+            if screen is not None:
+                avail = screen.availableGeometry()
+                self.assertLessEqual(win.width(), avail.width())
+                self.assertLessEqual(win.height(), avail.height())
+
+            # Sin pill redundante "Disponible" y barra de progreso contextual oculta en reposo
+            self.assertTrue(win.progress_bar.isHidden())
+            self.assertTrue(win._cards["widget_lanzador"].status_badge.isHidden())
+
+            card = win._cards["asistente_reunion"]
+            evt = QMouseEvent(
+                QMouseEvent.Type.MouseButtonPress,
+                QPointF(10.0, 10.0),
+                QPointF(10.0, 10.0),
+                Qt.MouseButton.LeftButton,
+                Qt.MouseButton.LeftButton,
+                Qt.KeyboardModifier.NoModifier,
+            )
+            card.mousePressEvent(evt)
+            self.assertEqual(win.showcase_banner.current_app_id, "asistente_reunion")
+            self.assertEqual(win.showcase_banner.lbl_title.text(), "Asistente de Reunión")
+
+            win._set_busy(True)
+            self.assertFalse(win.progress_bar.isHidden())
+            win._on_installing_app("traductor_audio")
+            self.assertEqual(win.showcase_banner.current_app_id, "traductor_audio")
+            self.assertFalse(win.showcase_banner.lbl_mode.isHidden())
+            self.assertIn("Instalando", win.showcase_banner.lbl_mode.text())
+            win._set_busy(False)
+            self.assertTrue(win.progress_bar.isHidden())
+
+            # Verificar que en 740x520 todas las tarjetas quepan en el viewport sin quedar ocultas
+            win.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen, True)
+            win.show()
+            win.resize(740, 520)
+            self._app.processEvents()
+            vp_h = win.scroll_area.viewport().height()
+            for c_item in win._cards.values():
+                bottom_y = c_item.mapTo(win.scroll_area.viewport(), QPoint(0, c_item.height())).y()
+                self.assertLessEqual(bottom_y, vp_h + 12)
+        finally:
+            win.close()
+
     def test_installer_window_headless(self):
         win = SuiteInstallerWindow()
         try:
             self.assertEqual(len(win._checkboxes), len(SUITE_CATALOG))
+            self.assertTrue(win.chk_prepare_models.isChecked())
+            self.assertFalse(win.advanced_panel.isVisible())
+            self.assertNotIn("⚡", win.windowTitle())
+            self.assertNotIn("⬇", win.btn_install.text())
             win._select_preset("essential")
             self.assertTrue(win._checkboxes["widget_lanzador"].isChecked())
             self.assertTrue(win._checkboxes["asistente_reunion"].isChecked())

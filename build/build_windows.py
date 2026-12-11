@@ -74,30 +74,30 @@ def main():
     os.makedirs(stage_root, exist_ok=True)
     os.makedirs(work_dir, exist_ok=True)
 
-    # 1. Compilar Instalador Híbrido Modular (--onefile)
+    # 1. Compilar Instalador Híbrido Modular (--onefile con icono oficial)
     inst_name = "SuiteIALocal-Installer"
-    subprocess.run(
-        [
-            sys.executable,
-            "-m",
-            "PyInstaller",
-            "--onefile",
-            "--windowed",
-            "--noconfirm",
-            "--clean",
-            "--name",
-            inst_name,
-            "--distpath",
-            out_dir,
-            "--workpath",
-            os.path.join(work_dir, "installer"),
-            "--specpath",
-            os.path.join(work_dir, "installer"),
-            os.path.join(REPO_ROOT, "installer", "suite_installer.py"),
-        ],
-        cwd=REPO_ROOT,
-        check=True,
-    )
+    ico_path = os.path.join(REPO_ROOT, "installer", "suite_ia_installer.ico")
+    inst_cmd = [
+        sys.executable,
+        "-m",
+        "PyInstaller",
+        "--onefile",
+        "--windowed",
+        "--noconfirm",
+        "--clean",
+        "--name",
+        inst_name,
+        "--distpath",
+        out_dir,
+        "--workpath",
+        os.path.join(work_dir, "installer"),
+        "--specpath",
+        os.path.join(work_dir, "installer"),
+    ]
+    if os.path.isfile(ico_path):
+        inst_cmd.extend(["--icon", ico_path])
+    inst_cmd.append(os.path.join(REPO_ROOT, "installer", "suite_installer.py"))
+    subprocess.run(inst_cmd, cwd=REPO_ROOT, check=True)
     inst_base = os.path.join(out_dir, f"{inst_name}.exe")
     inst_ver = os.path.join(out_dir, f"{inst_name}-{args.version}.exe")
     if os.path.isfile(inst_base):
@@ -105,30 +105,29 @@ def main():
 
     # 2. Compilar Visor Unificado de Sesiones (--onedir)
     visor_name = "VisorSesiones"
-    subprocess.run(
-        [
-            sys.executable,
-            "-m",
-            "PyInstaller",
-            "--onedir",
-            "--windowed",
-            "--noconfirm",
-            "--clean",
-            "--name",
-            visor_name,
-            "--distpath",
-            stage_root,
-            "--workpath",
-            os.path.join(work_dir, "viewer"),
-            "--specpath",
-            os.path.join(work_dir, "viewer"),
-            "--hidden-import",
-            "PyQt6.QtMultimedia",
-            os.path.join(REPO_ROOT, "viewer", "session_viewer.py"),
-        ],
-        cwd=REPO_ROOT,
-        check=True,
-    )
+    visor_cmd = [
+        sys.executable,
+        "-m",
+        "PyInstaller",
+        "--onedir",
+        "--windowed",
+        "--noconfirm",
+        "--clean",
+        "--name",
+        visor_name,
+        "--distpath",
+        stage_root,
+        "--workpath",
+        os.path.join(work_dir, "viewer"),
+        "--specpath",
+        os.path.join(work_dir, "viewer"),
+        "--hidden-import",
+        "PyQt6.QtMultimedia",
+    ]
+    if os.path.isfile(ico_path):
+        visor_cmd.extend(["--icon", ico_path])
+    visor_cmd.append(os.path.join(REPO_ROOT, "viewer", "session_viewer.py"))
+    subprocess.run(visor_cmd, cwd=REPO_ROOT, check=True)
     visor_stage = os.path.join(stage_root, visor_name)
     visor_zip = os.path.join(out_dir, f"{visor_name}-win64-portable.zip")
     _zip_dir_flat(visor_stage, visor_zip)
