@@ -6,6 +6,11 @@ de AsistenteDeReunion y TraductorAudio con reproducción click-to-seek y búsque
 
 import os
 import sys
+
+if "--version" in sys.argv:
+    print("VisorSesiones v2.0.0")
+    sys.exit(0)
+
 from typing import Any, Dict, List, Optional
 
 VIEWER_DIR = os.path.dirname(os.path.abspath(__file__))

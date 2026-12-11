@@ -1,0 +1,77 @@
+name: Release Windows EXE — Suite-IA-Local
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Versión semántica (ej. 2.0.0)"
+        required: false
+        default: "2.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    name: Compilar Instalador y Visor .exe
+    runs-on: windows-latest
+    steps:
+      - name: Checkout código
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Instalar PyQt6 y PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r viewer/requirements.txt pyinstaller
+
+      - name: Determinar versión
+        id: ver
+        shell: pwsh
+        run: |
+          $raw = "${{ github.ref_name }}"
+          if ($raw.StartsWith("v")) { $v = $raw.Substring(1) } elseif ("${{ inputs.version }}") { $v = "${{ inputs.version }}" } else { $v = "2.0.0" }
+          echo "version=$v" >> $env:GITHUB_OUTPUT
+
+      - name: Compilar Instalador Modular y Visor de Sesiones
+        shell: pwsh
+        run: |
+          python build/build_windows.py --version "${{ steps.ver.outputs.version }}"
+
+      - name: Smoke test de los binarios compilados
+        shell: pwsh
+        run: |
+          & ".\dist\SuiteIALocal-Installer.exe" --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & ".\dist\stage\VisorSesiones\VisorSesiones.exe" --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Subir artefactos de compilación
+        uses: actions/upload-artifact@v4
+        with:
+          name: Suite-IA-Local-win64
+          path: |
+            dist/SuiteIALocal-Installer.exe
+            dist/SuiteIALocal-Installer-*.exe
+            dist/VisorSesiones-win64-portable.zip
+            dist/VisorSesiones-Setup-*.exe
+            dist/SHA256SUMS.txt
+
+      - name: Publicar en GitHub Releases (tag vX.Y.Z)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            dist/SuiteIALocal-Installer.exe
+            dist/SuiteIALocal-Installer-*.exe
+            dist/VisorSesiones-win64-portable.zip
+            dist/VisorSesiones-Setup-*.exe
+            dist/SHA256SUMS.txt
