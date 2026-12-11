@@ -220,6 +220,13 @@ def make_ui_icon(
         box.lineTo(10.5, 6.5)
         painter.drawPath(box)
 
+    elif name == "chevron_left":
+        p = QPainterPath()
+        p.moveTo(15.0, 6.0)
+        p.lineTo(9.0, 12.0)
+        p.lineTo(15.0, 18.0)
+        painter.drawPath(p)
+
     elif name == "chevron_right":
         p = QPainterPath()
         p.moveTo(9.0, 6.0)

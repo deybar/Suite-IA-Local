@@ -16,6 +16,8 @@ INSTALLER_DIR = os.path.dirname(os.path.abspath(__file__))
 if INSTALLER_DIR not in sys.path:
     sys.path.insert(0, INSTALLER_DIR)
 
+from PyQt6.QtCore import QPointF, Qt
+from PyQt6.QtGui import QGuiApplication, QMouseEvent
 from PyQt6.QtWidgets import QApplication
 
 from installer_assets import make_brand_icon, make_ui_icon, render_brand_logo_pixmap
@@ -102,10 +104,44 @@ class TestSuiteInstaller(unittest.TestCase):
         icon = make_brand_icon()
         self.assertFalse(icon.isNull())
         self.assertFalse(make_ui_icon("shield_check").isNull())
+        self.assertFalse(make_ui_icon("chevron_left").isNull())
         ico_path = os.path.join(INSTALLER_DIR, "suite_ia_installer.ico")
         self.assertTrue(os.path.isfile(ico_path))
         with open(ico_path, "rb") as fh:
             self.assertEqual(fh.read(4), b"\x00\x00\x01\x00")
+
+    def test_catalog_banner_metadata_and_window_fit(self):
+        for spec in SUITE_CATALOG:
+            self.assertTrue(spec.get("category"))
+            self.assertTrue(spec.get("tagline"))
+            self.assertGreaterEqual(len(spec.get("highlights") or []), 3)
+
+        win = SuiteInstallerWindow()
+        try:
+            screen = QGuiApplication.primaryScreen()
+            if screen is not None:
+                avail = screen.availableGeometry()
+                self.assertLessEqual(win.width(), avail.width())
+                self.assertLessEqual(win.height(), avail.height())
+
+            card = win._cards["asistente_reunion"]
+            evt = QMouseEvent(
+                QMouseEvent.Type.MouseButtonPress,
+                QPointF(10.0, 10.0),
+                QPointF(10.0, 10.0),
+                Qt.MouseButton.LeftButton,
+                Qt.MouseButton.LeftButton,
+                Qt.KeyboardModifier.NoModifier,
+            )
+            card.mousePressEvent(evt)
+            self.assertEqual(win.showcase_banner.current_app_id, "asistente_reunion")
+            self.assertEqual(win.showcase_banner.lbl_title.text(), "Asistente de Reunión")
+
+            win._on_installing_app("traductor_audio")
+            self.assertEqual(win.showcase_banner.current_app_id, "traductor_audio")
+            self.assertIn("Instalando", win.showcase_banner.lbl_mode.text())
+        finally:
+            win.close()
 
     def test_installer_window_headless(self):
         win = SuiteInstallerWindow()
