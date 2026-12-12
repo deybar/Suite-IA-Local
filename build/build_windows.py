@@ -60,9 +60,64 @@ def _write_sha256sums(out_dir: str):
         fh.write("\n".join(entries) + ("\n" if entries else ""))
 
 
+def _parse_ver_tuple(ver: str):
+    clean = str(ver or "2.0.1").lstrip("vV").split("-", 1)[0]
+    nums = [int(x) if x.isdigit() else 0 for x in clean.split(".")]
+    while len(nums) < 4:
+        nums.append(0)
+    return tuple(nums[:4])
+
+
+def _write_version_file(
+    path: str,
+    version: str,
+    file_desc: str,
+    internal_name: str,
+    orig_filename: str,
+):
+    vt = _parse_ver_tuple(version)
+    vstr = ".".join(str(n) for n in vt)
+    content = (
+        "# UTF-8\n"
+        "VSVersionInfo(\n"
+        "  ffi=FixedFileInfo(\n"
+        f"    filevers={vt},\n"
+        f"    prodvers={vt},\n"
+        "    mask=0x3f,\n"
+        "    flags=0x0,\n"
+        "    OS=0x40004,\n"
+        "    fileType=0x1,\n"
+        "    subtype=0x0,\n"
+        "    date=(0, 0)\n"
+        "  ),\n"
+        "  kids=[\n"
+        "    StringFileInfo([\n"
+        "      StringTable(\n"
+        "        '040904B0',\n"
+        "        [\n"
+        "          StringStruct('CompanyName', 'Suite IA Local (deybar)'),\n"
+        f"          StringStruct('FileDescription', '{file_desc}'),\n"
+        f"          StringStruct('FileVersion', '{vstr}'),\n"
+        f"          StringStruct('InternalName', '{internal_name}'),\n"
+        "          StringStruct('LegalCopyright', 'Copyright (c) 2026 Deybar Mora Segura - MIT License'),\n"
+        f"          StringStruct('OriginalFilename', '{orig_filename}'),\n"
+        "          StringStruct('ProductName', 'Suite IA Local'),\n"
+        f"          StringStruct('ProductVersion', '{vstr}'),\n"
+        "        ]\n"
+        "      )\n"
+        "    ]),\n"
+        "    VarFileInfo([VarStruct('Translation', [1033, 1200])])\n"
+        "  ]\n"
+        ")\n"
+    )
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(content)
+
+
 def main():
     parser = argparse.ArgumentParser(description="Build Windows artifacts for Suite-IA-Local")
-    parser.add_argument("--version", default="2.0.0")
+    parser.add_argument("--version", default="2.0.1")
     parser.add_argument("--skip-inno", action="store_true")
     parser.add_argument("--output-dir", default=os.path.join(REPO_ROOT, "dist"))
     args = parser.parse_args()
@@ -74,19 +129,30 @@ def main():
     os.makedirs(stage_root, exist_ok=True)
     os.makedirs(work_dir, exist_ok=True)
 
-    # 1. Compilar Instalador Híbrido Modular (--onefile con icono oficial)
+    # 1. Compilar Instalador Híbrido Modular (--onefile con icono oficial y VERSIONINFO)
     inst_name = "SuiteIALocal-Installer"
     ico_path = os.path.join(REPO_ROOT, "installer", "suite_ia_installer.ico")
+    inst_ver_file = os.path.join(work_dir, "installer_version.txt")
+    _write_version_file(
+        inst_ver_file,
+        args.version,
+        file_desc="Instalador Oficial Modular - Suite IA Local",
+        internal_name=inst_name,
+        orig_filename=f"{inst_name}.exe",
+    )
     inst_cmd = [
         sys.executable,
         "-m",
         "PyInstaller",
         "--onefile",
         "--windowed",
+        "--noupx",
         "--noconfirm",
         "--clean",
         "--name",
         inst_name,
+        "--version-file",
+        inst_ver_file,
         "--distpath",
         out_dir,
         "--workpath",
@@ -105,16 +171,27 @@ def main():
 
     # 2. Compilar Visor Unificado de Sesiones (--onedir)
     visor_name = "VisorSesiones"
+    visor_ver_file = os.path.join(work_dir, "viewer_version.txt")
+    _write_version_file(
+        visor_ver_file,
+        args.version,
+        file_desc="Visor Unificado de Sesiones - Suite IA Local",
+        internal_name=visor_name,
+        orig_filename=f"{visor_name}.exe",
+    )
     visor_cmd = [
         sys.executable,
         "-m",
         "PyInstaller",
         "--onedir",
         "--windowed",
+        "--noupx",
         "--noconfirm",
         "--clean",
         "--name",
         visor_name,
+        "--version-file",
+        visor_ver_file,
         "--distpath",
         stage_root,
         "--workpath",

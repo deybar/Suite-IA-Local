@@ -36,6 +36,18 @@ class TestUnifiedSessionViewer(unittest.TestCase):
 
     def test_loader_discovery_filters_and_rename(self):
         with tempfile.TemporaryDirectory() as tmpdir:
+            old_local_app = os.environ.get("LOCALAPPDATA")
+            os.environ["LOCALAPPDATA"] = tmpdir
+            try:
+                self._run_loader_discovery_case(tmpdir)
+            finally:
+                if old_local_app is None:
+                    os.environ.pop("LOCALAPPDATA", None)
+                else:
+                    os.environ["LOCALAPPDATA"] = old_local_app
+
+    def _run_loader_discovery_case(self, tmpdir):
+        if True:
             reuniones_dir = os.path.join(tmpdir, "AsistenteDeReunion", "reuniones")
             trans_dir = os.path.join(tmpdir, "TraductorAudio", "transcripciones")
             os.makedirs(reuniones_dir, exist_ok=True)

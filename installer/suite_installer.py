@@ -11,12 +11,23 @@ import threading
 from typing import Dict, List, Tuple
 
 if "--version" in sys.argv:
-    print("SuiteIALocal-Installer v2.0.0")
+    print("SuiteIALocal-Installer v2.0.1")
     sys.exit(0)
 
 INSTALLER_DIR = os.path.dirname(os.path.abspath(__file__))
 if INSTALLER_DIR not in sys.path:
     sys.path.insert(0, INSTALLER_DIR)
+
+if "--check-imports" in sys.argv:
+    try:
+        from PyQt6 import QtWidgets  # noqa: F401
+        import installer_assets  # noqa: F401
+        import installer_core  # noqa: F401
+        print("IMPORTS_OK", flush=True)
+        sys.exit(0)
+    except Exception as exc:
+        print(f"IMPORT_CHECK_FAILED: {exc}", flush=True)
+        sys.exit(1)
 
 from PyQt6.QtCore import (
     QEasingCurve,

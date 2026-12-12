@@ -8,7 +8,7 @@ import os
 import sys
 
 if "--version" in sys.argv:
-    print("VisorSesiones v2.0.0")
+    print("VisorSesiones v2.0.1")
     sys.exit(0)
 
 from typing import Any, Dict, List, Optional
@@ -16,6 +16,16 @@ from typing import Any, Dict, List, Optional
 VIEWER_DIR = os.path.dirname(os.path.abspath(__file__))
 if VIEWER_DIR not in sys.path:
     sys.path.insert(0, VIEWER_DIR)
+
+if "--check-imports" in sys.argv:
+    try:
+        from PyQt6 import QtWidgets, QtMultimedia  # noqa: F401
+        import session_loader  # noqa: F401
+        print("IMPORTS_OK", flush=True)
+        sys.exit(0)
+    except Exception as exc:
+        print(f"IMPORT_CHECK_FAILED: {exc}", flush=True)
+        sys.exit(1)
 
 from PyQt6.QtCore import Qt, QUrl
 from PyQt6.QtGui import QColor, QFont, QIcon, QPainter, QPixmap
