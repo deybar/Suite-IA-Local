@@ -123,51 +123,58 @@ class TestSuiteInstaller(unittest.TestCase):
             self.assertGreaterEqual(len(spec.get("highlights") or []), 3)
             self.assertEqual(len(spec.get("wc_colors") or []), 3)
 
-        win = SuiteInstallerWindow()
-        try:
-            screen = QGuiApplication.primaryScreen()
-            if screen is not None:
-                avail = screen.availableGeometry()
-                self.assertLessEqual(win.width(), avail.width())
-                self.assertLessEqual(win.height(), avail.height())
+        with tempfile.TemporaryDirectory() as fake_local_app:
+            old_local_app = os.environ.get("LOCALAPPDATA")
+            os.environ["LOCALAPPDATA"] = fake_local_app
+            win = SuiteInstallerWindow()
+            try:
+                screen = QGuiApplication.primaryScreen()
+                if screen is not None:
+                    avail = screen.availableGeometry()
+                    self.assertLessEqual(win.width(), avail.width())
+                    self.assertLessEqual(win.height(), avail.height())
 
-            # Sin pill redundante "Disponible" y barra de progreso contextual oculta en reposo
-            self.assertTrue(win.progress_bar.isHidden())
-            self.assertTrue(win._cards["widget_lanzador"].status_badge.isHidden())
+                # Sin pill redundante "Disponible" y barra de progreso contextual oculta en reposo
+                self.assertTrue(win.progress_bar.isHidden())
+                self.assertTrue(win._cards["widget_lanzador"].status_badge.isHidden())
 
-            card = win._cards["asistente_reunion"]
-            evt = QMouseEvent(
-                QMouseEvent.Type.MouseButtonPress,
-                QPointF(10.0, 10.0),
-                QPointF(10.0, 10.0),
-                Qt.MouseButton.LeftButton,
-                Qt.MouseButton.LeftButton,
-                Qt.KeyboardModifier.NoModifier,
-            )
-            card.mousePressEvent(evt)
-            self.assertEqual(win.showcase_banner.current_app_id, "asistente_reunion")
-            self.assertEqual(win.showcase_banner.lbl_title.text(), "Asistente de Reunión")
+                card = win._cards["asistente_reunion"]
+                evt = QMouseEvent(
+                    QMouseEvent.Type.MouseButtonPress,
+                    QPointF(10.0, 10.0),
+                    QPointF(10.0, 10.0),
+                    Qt.MouseButton.LeftButton,
+                    Qt.MouseButton.LeftButton,
+                    Qt.KeyboardModifier.NoModifier,
+                )
+                card.mousePressEvent(evt)
+                self.assertEqual(win.showcase_banner.current_app_id, "asistente_reunion")
+                self.assertEqual(win.showcase_banner.lbl_title.text(), "Asistente de Reunión")
 
-            win._set_busy(True)
-            self.assertFalse(win.progress_bar.isHidden())
-            win._on_installing_app("traductor_audio")
-            self.assertEqual(win.showcase_banner.current_app_id, "traductor_audio")
-            self.assertFalse(win.showcase_banner.lbl_mode.isHidden())
-            self.assertIn("Instalando", win.showcase_banner.lbl_mode.text())
-            win._set_busy(False)
-            self.assertTrue(win.progress_bar.isHidden())
+                win._set_busy(True)
+                self.assertFalse(win.progress_bar.isHidden())
+                win._on_installing_app("traductor_audio")
+                self.assertEqual(win.showcase_banner.current_app_id, "traductor_audio")
+                self.assertFalse(win.showcase_banner.lbl_mode.isHidden())
+                self.assertIn("Instalando", win.showcase_banner.lbl_mode.text())
+                win._set_busy(False)
+                self.assertTrue(win.progress_bar.isHidden())
 
-            # Verificar que en 740x520 todas las tarjetas quepan en el viewport sin quedar ocultas
-            win.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen, True)
-            win.show()
-            win.resize(740, 520)
-            self._app.processEvents()
-            vp_h = win.scroll_area.viewport().height()
-            for c_item in win._cards.values():
-                bottom_y = c_item.mapTo(win.scroll_area.viewport(), QPoint(0, c_item.height())).y()
-                self.assertLessEqual(bottom_y, vp_h + 12)
-        finally:
-            win.close()
+                # Verificar que en 740x520 todas las tarjetas quepan en el viewport sin quedar ocultas
+                win.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen, True)
+                win.show()
+                win.resize(740, 520)
+                self._app.processEvents()
+                vp_h = win.scroll_area.viewport().height()
+                for c_item in win._cards.values():
+                    bottom_y = c_item.mapTo(win.scroll_area.viewport(), QPoint(0, c_item.height())).y()
+                    self.assertLessEqual(bottom_y, vp_h + 12)
+            finally:
+                win.close()
+                if old_local_app is None:
+                    os.environ.pop("LOCALAPPDATA", None)
+                else:
+                    os.environ["LOCALAPPDATA"] = old_local_app
 
     def test_installer_window_headless(self):
         win = SuiteInstallerWindow()

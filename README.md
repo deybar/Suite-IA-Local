@@ -15,12 +15,12 @@
 
 | Paquete | Rol en el Ecosistema | Versión | Descarga Directa (GitHub Releases) |
 | :--- | :--- | :--- | :--- |
-| **Instalador Modular (`SuiteIALocal-Installer.exe`)** | Instala la Suite completa o módulos individuales con verificación SHA-256 e inicialización opcional de modelos (`--prepare-models`) | `v2.0.0` | [Descargar `.exe`](https://github.com/deybar/Suite-IA-Local/releases/latest/download/SuiteIALocal-Installer.exe) · [Releases](https://github.com/deybar/Suite-IA-Local/releases/latest) |
-| **Widget Lanzador Apps IA** | Orquestador flotante multi-monitor, atajo global, cierre IPC y lanzador unificado `.exe` | `v2.0.0` | [Portable `.zip`](https://github.com/deybar/WidgetLanzadorAppsIA/releases/latest/download/WidgetLanzadorAppsIA-win64-portable.zip) · [Repo](https://github.com/deybar/WidgetLanzadorAppsIA) |
-| **Asistente de Reunión** | Grabación dual, diarización neuronal `CAM++`, modo incógnito, vista miniatura, `.flac`/`.opus` y minutas Markdown | `v2.0.0` | [Portable `.zip`](https://github.com/deybar/AsistenteDeReunion/releases/latest/download/AsistenteDeReunion-win64-portable.zip) · [Repo](https://github.com/deybar/AsistenteDeReunion) |
-| **Traductor de Audio** | Subtítulos `EN → ES` en vivo (`Faster-Whisper`), diarización `CAM++` y timeline `.json` sincronizado | `v2.0.0` | [Portable `.zip`](https://github.com/deybar/TraductorAudio/releases/latest/download/TraductorAudio-win64-portable.zip) · [Repo](https://github.com/deybar/TraductorAudio) |
-| **Traductor Local (Texto)** | Traducción bidireccional `EN ↔ ES` (`CTranslate2`), Markdown/`CF_HTML`, glosario e historial `.md` | `v2.0.0` | [Portable `.zip`](https://github.com/deybar/TraductorLocal/releases/latest/download/TraductorLocal-win64-portable.zip) · [Repo](https://github.com/deybar/TraductorLocal) |
-| **Visor Unificado de Sesiones** | Explorador PyQt6 + `QtMultimedia` con *click-to-seek* sobre audio y actas Markdown/`.json` | `v2.0.0` | [Portable `.zip`](https://github.com/deybar/Suite-IA-Local/releases/latest/download/VisorSesiones-win64-portable.zip) · [`viewer/`](./viewer/session_viewer.py) |
+| **Instalador Modular (`SuiteIALocal-Installer.exe`)** | Instala la Suite completa o módulos individuales con verificación SHA-256 e inicialización opcional de modelos (`--prepare-models`) | `v2.0.1` | [Descargar `.exe`](https://github.com/deybar/Suite-IA-Local/releases/latest/download/SuiteIALocal-Installer.exe) · [Releases](https://github.com/deybar/Suite-IA-Local/releases/latest) |
+| **Widget Lanzador Apps IA** | Orquestador flotante multi-monitor, atajo global, cierre IPC y lanzador unificado `.exe` | `v2.0.1` | [Portable `.zip`](https://github.com/deybar/WidgetLanzadorAppsIA/releases/latest/download/WidgetLanzadorAppsIA-win64-portable.zip) · [Repo](https://github.com/deybar/WidgetLanzadorAppsIA) |
+| **Asistente de Reunión** | Grabación dual, diarización neuronal `CAM++`, modo incógnito, vista miniatura, `.flac`/`.opus` y minutas Markdown | `v2.0.1` | [Portable `.zip`](https://github.com/deybar/AsistenteDeReunion/releases/latest/download/AsistenteDeReunion-win64-portable.zip) · [Repo](https://github.com/deybar/AsistenteDeReunion) |
+| **Traductor de Audio** | Subtítulos `EN → ES` en vivo (`Faster-Whisper`), diarización `CAM++` y timeline `.json` sincronizado | `v2.0.1` | [Portable `.zip`](https://github.com/deybar/TraductorAudio/releases/latest/download/TraductorAudio-win64-portable.zip) · [Repo](https://github.com/deybar/TraductorAudio) |
+| **Traductor Local (Texto)** | Traducción bidireccional `EN ↔ ES` (`CTranslate2`), Markdown/`CF_HTML`, glosario e historial `.md` | `v2.0.1` | [Portable `.zip`](https://github.com/deybar/TraductorLocal/releases/latest/download/TraductorLocal-win64-portable.zip) · [Repo](https://github.com/deybar/TraductorLocal) |
+| **Visor Unificado de Sesiones** | Explorador PyQt6 + `QtMultimedia` con *click-to-seek* sobre audio y actas Markdown/`.json` | `v2.0.1` | [Portable `.zip`](https://github.com/deybar/Suite-IA-Local/releases/latest/download/VisorSesiones-win64-portable.zip) · [`viewer/`](./viewer/session_viewer.py) |
 
 Todos los paquetes se instalan en `%LOCALAPPDATA%\SuiteIALocal` (sin UAC) e incluyen `SHA256SUMS.txt` para validación criptográfica local.
 
@@ -40,3 +40,12 @@ fix/yyy                   ●──●                       (Corrección de bug
 ```
 
 Consulta la guía paso a paso en [CONTRIBUTING.md](./CONTRIBUTING.md) para crear ramas `feature/*`, `fix/*`, abrir Pull Requests y mantener sincronizados los repositorios de la suite.
+
+---
+
+## Licencia, Seguridad y Firma Digital Windows
+
+- **Licencia Open Source:** [MIT](./LICENSE) en los 5 repositorios del ecosistema.
+- **Política de Firma de Código y Privacidad:** [`docs/CODE_SIGNING_POLICY.md`](./docs/CODE_SIGNING_POLICY.md).
+- **Guía de Firma Gratuita (SignPath Foundation / `winget` / Microsoft WDSI):** [`docs/SIGNING_AND_DISTRIBUTION.md`](./docs/SIGNING_AND_DISTRIBUTION.md).
+

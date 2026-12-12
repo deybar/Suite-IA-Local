@@ -21,7 +21,7 @@ import zipfile
 from datetime import datetime
 from typing import Any, Callable, Dict, List, Optional
 
-APP_VERSION = "2.0.0"
+APP_VERSION = "2.0.1"
 
 SUITE_CATALOG: List[Dict[str, Any]] = [
     {
